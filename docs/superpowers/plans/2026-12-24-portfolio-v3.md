@@ -145,18 +145,19 @@ test('i contatti mancanti non generano pulsanti', () => expect(activeLinks({ ema
 **Interfaces:** Produces
 - `dayAt(stageId, local): {veil, haze, sun, shade: Color, sunElevation, exposure}` interpolato tra le tappe **visibili** vicine (il valore in tabella vale a `local = .5`; se `mondo` è nascosta, l'alba sfuma direttamente nel bosco)
 - `FILM_GLSL`: `vec3 film(vec3 c, vec2 uv, float t)` con contrasto, bordi scuri e grana; `NOISE_GLSL`
+- `createRoute(points)`: percorso unico, condiviso da filo e aereo
 - `scaleAt(distance, near): number`, `minWidth(distance, fov, height): number`
-- `createThread({points, segments, near, airGLSL, uniforms})` e `createPlane({near, airGLSL, uniforms})` => `{object, update({head, camera, time, dt, reduced}), dispose()}`; la testa del filo coincide con la coda dell'aereo
+- `createThread({route, segments, near, airGLSL, uniforms})` e `createPlane({route, near, airGLSL, uniforms})` => `{object, update({head, camera, time, dt, reduced}), dispose()}`; la testa del filo coincide con la coda dell'aereo
 
 Valori iniziali, modificabili solo in questi file:
 
 | | alba | mondo | bosco | sentiero | salita | progetti | meditazione | contatti |
 |---|---|---|---|---|---|---|---|---|
-| velo | `#EDB370` | `#BFD0DC` | `#E8D9B8` | `#DDE3E0` | `#EBD9B5` | `#EDB878` | `#D9905F` | `#1B2233` |
+| velo | `#EDB370` | `#BFD0DC` | `#E9CF9C` | `#DDE3E0` | `#EBD9B5` | `#EDB878` | `#D9905F` | `#1B2233` |
 
 Filo `#B3120E`; carta `#F4EFE2`; bordi scuri da `.62` a `1`; grana `.015`; spessore minimo del filo `0.6 px`. Legge di distanza unica: `clamp((near/d)^0.5, 0.2, 1.15)`, in aggiunta alla prospettiva reale.
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 
 ```js
 test('piu lontano, sempre piu piccolo', () => { for (let d = 2; d < 40; d++) expect(scaleAt(d + 1, 3) / (d + 1)).toBeLessThan(scaleAt(d, 3) / d) })
@@ -165,8 +166,8 @@ test('le scene non hanno colori o regole proprie', () => sceneSources().forEach(
   expect(s).not.toMatch(/CatmullRomCurve3|Math\.pow\([\d.]+ \/ d|#[bB]3120[eE]|fract\(sin\(dot/)))
 ```
 
-- [ ] **Step 2:** Verificare che fallisca, poi estrarre il codice migliore dalle bozze: intreccio del filo dalla meditazione, inclinazione in curva dalla bozza del bosco, pieghe e carta dall'alba.
-- [ ] **Step 3:** `npm test` passa. Commit `feat: add shared visual language`.
+- [x] **Step 2:** Verificare che fallisca, poi estrarre il codice migliore dalle bozze: intreccio del filo dalla meditazione, inclinazione in curva dalla bozza del bosco, pieghe e carta dall'alba.
+- [x] **Step 3:** `npm test` passa. Commit `feat: add shared visual language`.
 
 ### Task 6: Regista, canvas e qualità automatica
 

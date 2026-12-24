@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prova: luce, pellicola, filo e aereo</title>
+    <style>
+      body { margin: 0; background: #14141a; color: #fffdf3; font: 600 1rem/1.4 "Hanken Grotesk Variable", system-ui, sans-serif; }
+      main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; padding: 14px; }
+      figure { margin: 0; } canvas { display: block; width: 100%; aspect-ratio: 16 / 10; } figcaption { padding: 6px 2px 0; }
+      label { position: sticky; bottom: 0; display: flex; gap: 14px; align-items: center; padding: 14px; background: #14141a; } input { flex: 1; accent-color: #e9331a; height: 44px; }
+    </style>
+  </head>
+  <body>
+    <main id="grid"></main>
+    <label>Avanti e indietro nel volo <input id="head" type="range" min="0.12" max="1" step="0.001" value="0.45" /></label>
+    <script type="module" src="./look.js"></script>
+  </body>
+</html>
