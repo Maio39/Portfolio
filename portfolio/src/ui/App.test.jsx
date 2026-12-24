@@ -45,3 +45,8 @@ test('compaiono solo i contatti esistenti', () => {
   expect(within(s).getByRole('link', { name: 'GitHub' }).href).toBe('https://github.com/Maio39');
   expect(within(s).queryByRole('link', { name: 'LinkedIn' })).toBeNull();
 });
+test('in breve si presenta senza parlare del viaggio, ed Esperienza resta sotto la barra', () => {
+  open('/?breve');
+  expect(screen.queryByText(/giorno in viaggio/)).toBeNull();
+  expect(screen.getByText(/dal database all’interfaccia/)).toBeTruthy();
+});

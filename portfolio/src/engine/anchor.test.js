@@ -1,4 +1,4 @@
-import { mustJump, pickStage } from './anchor';
+import { goTo, mustJump, pickStage } from './anchor';
 
 const at = (...tops) => tops.map((top, i) => ({ id: 'abcd'[i], top }));
 test('la tappa corrente è l’ultima che ha superato la linea di lettura', () => {
@@ -12,4 +12,11 @@ test('i salti oltre due tappe non scorrono attraverso tutto il viaggio', () => {
   expect(mustJump(ids, 'a', 'c')).toBe(false);
   expect(mustJump(ids, 'a', 'd')).toBe(true);
   expect(mustJump(ids, 'd', 'a')).toBe(true);
+});
+test('la tappa si ferma sotto la barra quando la pagina lo richiede', () => {
+  document.body.innerHTML = '<main><section id="a"></section><section id="b" style="scroll-margin-top: 80px"></section></main>';
+  document.getElementById('b').getBoundingClientRect = () => ({ top: 500 });
+  const scroll = vi.spyOn(window, 'scrollTo');
+  goTo('b', { smooth: false });
+  expect(scroll).toHaveBeenCalledWith({ top: 420, behavior: 'instant' });
 });

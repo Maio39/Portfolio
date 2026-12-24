@@ -15,6 +15,7 @@ export function goTo(id, { smooth = true } = {}) {
   if (!target) return false;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const animate = smooth && !calm && !mustJump(sections().map((s) => s.id), currentStage(), id);
-  window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top, behavior: animate ? 'smooth' : 'instant' });
+  const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - margin, behavior: animate ? 'smooth' : 'instant' });
   return true;
 }

@@ -7,7 +7,7 @@ export default function Dawn({ titleId, nextId, brief, openMode }) {
     <>
       <h1 id={titleId}>{t('stages.alba.title')}</h1>
       <p className="role">{t('stages.alba.role')}</p>
-      <p>{t('stages.alba.text')}</p>
+      <p>{t('stages.alba.text')}{!brief && ` ${t('stages.alba.journey')}`}</p>
       {!brief && (
         <p className="actions">
           <a className="button primary" href={`#${nextId}`}>{t('stages.alba.start')}</a>
