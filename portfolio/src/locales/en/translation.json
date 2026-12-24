@@ -7,9 +7,10 @@
     "sentiero": { "name": "Path", "title": "My path so far" },
     "salita": { "name": "Climb", "title": "The tools I use", "text": "Every climb needs the right gear. Here is mine, and where I used it." },
     "progetti": { "name": "Islands", "title": "My projects", "text": "Real websites, made for real people." },
-    "meditazione": { "name": "Meditation", "title": "This is where I stop", "text": "The sun goes down, the lake slows down.", "breathe": "Breathe with me", "how": "Hold to breathe in, release to breathe out." },
+    "meditazione": { "name": "Meditation", "title": "This is where I stop", "text": "The sun goes down, the lake slows down.", "touch": "Touch the water: it answers.", "breathe": "Breathe with me", "how": "Hold to breathe in, release to breathe out." },
     "contatti": { "name": "Night", "title": "The journey goes on. Write to me.", "text": "For a project, an offer or just to say hello." }
   },
+  "breath": { "hold": "Press and hold", "in": "Breathe in", "full": "Let go", "out": "Breathe out", "count_one": "{{count}} breath", "count_other": "{{count}} breaths" },
   "path": {
     "now": "today", "job": "Work", "course": "Training",
     "cloudhero": { "role": "Full-stack developer", "text": "I build custom client projects from scratch. I help start them, analyse the data to choose the right structure and work with different teams. C#, JavaScript, SQL, NoSQL, Docker, Kubernetes." },

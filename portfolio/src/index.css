@@ -104,17 +104,42 @@ p { margin: 0; max-width: 58ch; text-wrap: pretty; }
 .backdrop [data-back] { background-size: cover; background-position: center; }
 .backdrop.flat [data-back] { background-image: linear-gradient(#4a2c12, #2b2233); }
 /* ombra che tiene leggibili i testi, col colore delle ombre della scena */
-.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); background: linear-gradient(to top right, color-mix(in srgb, var(--deep) 94%, transparent), color-mix(in srgb, var(--deep) 72%, transparent) 30%, transparent 64%); }
+/* --low: testo in basso; --high: testo in alto, quando la parte bella è in basso (il lago) */
+@property --low { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --high { syntax: "<number>"; inherits: true; initial-value: 0; }
+.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); transition: --low .5s, --high .5s; background: linear-gradient(to top right, color-mix(in srgb, var(--deep) calc(94% * var(--low)), transparent), color-mix(in srgb, var(--deep) calc(72% * var(--low)), transparent) 30%, transparent 64%), radial-gradient(ellipse 41% 62% at 0 0, color-mix(in srgb, var(--deep) calc(94% * var(--high)), transparent), color-mix(in srgb, var(--deep) calc(86% * var(--high)), transparent) 45%, color-mix(in srgb, var(--deep) calc(70% * var(--high)), transparent) 70%, color-mix(in srgb, var(--deep) calc(48% * var(--high)), transparent) 88%, color-mix(in srgb, var(--deep) calc(18% * var(--high)), transparent) 103%, transparent 116%); }
+.backdrop[data-high] .scrim { --low: 0; --high: 1; }
 .scrim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--deep) 5%, transparent 95%), linear-gradient(to right, var(--deep), transparent 78%); opacity: 0; transition: opacity .3s; }
 .backdrop[data-wide] .scrim::after { opacity: .8; }
 @media (max-width: 859px) {
   /* sul telefono i testi brevi stanno in alto, così filo e aereo restano liberi */
   .scrim { background: linear-gradient(to bottom, color-mix(in srgb, var(--deep) 92%, transparent), color-mix(in srgb, var(--deep) 76%, transparent) 40%, transparent 68%); }
+  .live .chapter-body:has(.breathe) > p { max-width: 40ch !important; }
   .live .chapter-body:not(:has(.steps, .tech, .projects, .certs)) { align-content: start !important; }
   .scrim::before { content: ""; position: absolute; inset: 0; background: var(--deep); opacity: 0; transition: opacity .3s; }
   .backdrop[data-full] .scrim::before { opacity: .67; }
+  /* testi lunghi che scorrono sotto il menu: il menu resta leggibile */
+  html:has(.backdrop[data-full]) .bar:not(.open) { background: linear-gradient(var(--night) 78%, transparent); }
 }
 .journey.live { position: relative; z-index: 1; background: none; }
 .live .chapter { display: block; padding: 0; min-height: calc(var(--length) * 100svh); }
 .live .chapter-body { grid-template-columns: minmax(0, 1fr); position: sticky; top: min(0px, calc(100svh - var(--tall, 0px))); min-height: 100svh; max-width: none; box-sizing: border-box; align-content: end; padding: calc(var(--bar) + 40px) var(--side) clamp(56px, 10vh, 110px); }
+.live .chapter-body:has(.breathe) { align-content: start; } .live .chapter-body:has(.breathe) > p { max-width: 26ch; }
 .live .chapter-body > .steps, .live .chapter-body > .tech, .live .chapter-body > .projects, .live .chapter-body > .certs { max-width: 1240px; }
+
+/* ---------- respiro ---------- */
+.touch { display: none; } @media (prefers-reduced-motion: no-preference) { .live .touch { display: inline; } }
+.breath { position: absolute; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); margin-left: -74px; width: 148px; height: 148px; border: 0; border-radius: 50%; padding: 0; background: #0d0d1299; color: var(--light); font-weight: 600; line-height: 1.2; display: grid; place-content: center; justify-items: center; gap: 2px; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; opacity: 0; pointer-events: none; transform: scale(.96); transition: opacity .4s, transform .4s; }
+.breath[data-shown], .breath:focus-visible { opacity: 1; pointer-events: auto; transform: none; transition: opacity .8s, transform .8s var(--ease); }
+.breath span { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #ffd9a6; background: radial-gradient(circle, #ffb35c66, #ffb35c00 70%); transform: scale(calc(.72 + .28 * var(--b, 0))); opacity: calc(.55 + .45 * var(--b, 0)); }
+.breath b { position: relative; max-width: 5.6em; text-align: center; font-weight: 600; } .breath i { position: relative; min-height: 1.2em; font-style: normal; font-weight: 400; font-size: .9rem; }
+.breathe { opacity: 0; transition: opacity .4s; } .breathe[data-shown] { opacity: 1; transition-duration: .8s; } .breathe strong { font-weight: 600; }
+@media (min-width: 860px) and (max-width: 1199px), (max-height: 500px) { .breath { left: auto; right: var(--side); margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .breath, .breathe, .breath[data-shown], .breath:focus-visible { transform: none; transition: none; } .breath span { transform: none; } }
+.breath i:empty { display: none; }
+@media (min-width: 860px) {
+  /* l'invito sta accanto al cerchio, con la sua ombra: in alto resta libero il sole */
+  .live .chapter-body > .breathe { position: absolute; right: calc(50% + 100px); bottom: calc(max(34px, env(safe-area-inset-bottom)) + 74px); translate: 0 50%; max-width: 21ch; text-align: right; }
+  .breathe::before { content: ""; position: absolute; z-index: -1; inset: -120px -230px -120px -200px; background: radial-gradient(closest-side, #100c10c7, #100c10b8 35%, #100c1080 58%, #100c1033 80%, transparent); }
+}
+@media (min-width: 860px) and (max-width: 1199px) { .live .chapter-body > .breathe { right: calc(var(--side) + 170px); } }

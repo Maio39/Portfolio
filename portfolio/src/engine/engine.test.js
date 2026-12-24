@@ -133,3 +133,13 @@ test('dove non c’è una scena la scheda grafica resta sveglia, e con la scena 
   const ok = setup(); ok.stage.frame(0); await settle(); ok.stage.frame(16); ok.renderer.clear.mockClear(); for (let t = 32; t < 500; t += 16) ok.stage.frame(t);
   expect(ok.renderer.clear).not.toHaveBeenCalled();
 });
+test('una scena si scalda a pezzi prima di comparire, con l’immagine ferma davanti', async () => {
+  const s = setup(); let left = 3; const seen = []; const open = s.scenes.dawn.open;
+  s.scenes.dawn.open = async () => { const m = await open(); return { create: (c) => Object.assign(m.create(c), { warm: () => { seen.push('scalda'); return left-- === 0; }, render: () => seen.push('disegna') }) }; };
+  s.stage.frame(0); await settle(); for (let t = 16; t < 160; t += 16) s.stage.frame(t);
+  expect(seen.slice(0, 5)).toEqual(['scalda', 'scalda', 'scalda', 'scalda', 'disegna']); expect(seen.slice(5)).not.toContain('scalda');
+});
+test('un singolo inciampo non cambia la nitidezza, una fatica vera sì', () => {
+  const q = createQuality(1.5); for (let i = 0; i < 450; i++) q.frame(i % 45 === 20 ? 120 : 16.7); expect(q.dpr).toBe(1.5);
+  for (let i = 0; i < 45; i++) q.frame(i % 3 ? 16.7 : 33.4); expect(q.dpr).toBeLessThan(1.5);
+});

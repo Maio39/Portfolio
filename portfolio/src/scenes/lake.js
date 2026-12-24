@@ -1,0 +1,138 @@
+import * as THREE from 'three';
+import { createLight, setLight } from '../look/day';
+import { DONE_GLSL, FILM_GLSL, LIGHT_GLSL, NOISE_GLSL } from '../look/film';
+import { createRoute } from '../look/flight';
+import { createPlane } from '../look/plane';
+import { createRidges } from '../look/ridges';
+import { SKY_GLSL, createSky } from '../look/sky';
+import { bakeStone, createStones, rock, shore, stoneColor, stoneMaterial, stoneUniforms } from '../look/stone';
+import { createThread } from '../look/thread';
+
+// Il lago: pietre in equilibrio, montagne nella foschia, acqua che riflette tutto.
+// 0-.4 luce dorata (progetti), .4-.8 tramonto (meditazione), .8-1 notte (contatti).
+const { clamp, lerp, smoothstep: ss } = THREE.MathUtils;
+const RINGS = 5, NEAR = 4.2, SX = 1, SZ = -0.9;
+const pile = (x, z, size, turn, tilt, color, grain, flat, on = true) => ({ x: x + SX, z: z + SZ, y: 0.06, size, turn, tilt, color, grain, flat, on });
+const lone = (x, z, size, turn, tilt, color, grain, flat, y) => ({ x, z, y, size, turn, tilt, color, grain, flat });
+const STONES = [
+  pile(0, 0, [1.06, 0.36, 0.80], 0.25, 0.02, '#6f6a63', 0.7, 0.35, false), pile(0.06, 0.02, [0.60, 0.215, 0.50], 1.2, -0.05, '#55575a', 0.5, 0.2),
+  pile(-0.05, 0, [0.43, 0.20, 0.37], 0.4, 0.07, '#94897b', 1.0, 0.25), pile(0.04, 0.01, [0.335, 0.125, 0.28], 2.1, -0.06, '#4c4a4b', 1.6, 0.15), pile(-0.015, 0, [0.19, 0.145, 0.165], 0.9, 0.10, '#a39888', 0.9, 0.2),
+  lone(1.15, -3.3, [0.5, 0.17, 0.36], 0.9, 0.03, '#5d5a56', 0.6, 0.3, 0.01), lone(-2.6, -4.6, [0.66, 0.24, 0.46], 0.7, 0.03, '#66615a', 0.7, 0.3, 0.03), lone(2.42, -1.55, [0.48, 0.24, 0.40], 2.2, -0.05, '#5a5450', 0.8, 0.3, 0.02),
+  lone(2.28, -0.42, [0.27, 0.15, 0.22], 0.6, 0.06, '#8b8072', 1.0, 0.2, 0), lone(-1.75, -5.3, [0.34, 0.15, 0.28], 1.6, 0, '#4f4e4f', 0.6, 0.2, 0), lone(3.9, -5, [0.95, 0.40, 0.7], 0.4, 0.04, '#625c56', 0.7, 0.35, 0.05), lone(-0.18, -1.75, [0.27, 0.12, 0.22], 2.6, 0.03, '#7a7065', 0.9, 0.2, -0.01),
+];
+const PEBBLES = ['#5b5955', '#7d7468', '#46474a', '#94897b', '#75604f', '#565b5d', '#a39a8c'];
+// dalla riva lontana, attorno alle pietre, fino all'acqua
+const ROUTE = [[-7.5, 2.6, -46], [-5, 2.2, -34], [-1.2, 1.9, -24], [2.2, 1.7, -15], [3.6, 1.5, -8.5], [3, 1.25, -3.8], [1.7, 1.12, -2.05], [0.3, 1.02, -1.75], [-0.28, 0.9, -0.95], [0.25, 0.74, -0.02], [1.25, 0.6, 0.04], [1.62, 0.44, 0.16], [1.2, 0.26, 0.38], [0.5, 0.1, 0.36], [0.02, 0.035, 0.12], [-0.38, 0.07, -0.18]];
+const calm = (p) => (p - 0.4) / 0.4;       // 0..1 dentro la meditazione
+// A che punto del percorso è l'aereo: lontano durante i progetti, posato a tre quinti della meditazione.
+export const FLIGHT = (p) => (p < 0.4 ? lerp(0.02, 0.139, p / 0.4) : lerp(0.12, 1, ss(calm(p), -0.06, 0.6)));
+
+const AIR = `${SKY_GLSL} uniform vec3 uEye; vec3 air(vec3 c,vec3 w,float z){ return mix(c,tone(haze(normalize(w-uEye))*uExposure),smoothstep(6.,60.,z)*.78); }`;
+const WATER = `varying vec3 w; uniform sampler2D refl; uniform vec3 uEye; uniform vec4 rings[${RINGS}]; ${LIGHT_GLSL} ${NOISE_GLSL} ${FILM_GLSL} ${DONE_GLSL} ${SKY_GLSL}
+  vec2 grad(vec2 p,float e){ float a=n(p); return vec2(n(p+vec2(e,0.))-a,n(p+vec2(0.,e))-a)/e; }
+  void main(){ vec3 V=uEye-w; float ds=length(V); V/=ds; vec2 p=w.xz;
+    vec2 g=grad(p*vec2(.55,1.1)+vec2(t*.10,t*.16),.05)*.020+grad(p*vec2(1.7,3.4)+vec2(-t*.21,t*.30),.05)*.013*exp(-ds*.05)+grad(p*vec2(6.,9.)+vec2(t*.5,-t*.35),.08)*.006*exp(-ds*.22);
+    g*=mix(1.,.35,uBreath)*(.45+1.1*smoothstep(.35,.7,n(p*vec2(.10,.22)+t*.03)));                         // respirando l'acqua si calma
+    for(int i=0;i<${RINGS};i++){ vec4 r=rings[i]; float a=t-r.z; if(a>0.&&a<9.){ vec2 q=p-r.xy; float l=length(q), c=.52*a, e=exp(-pow((l-c*.8)/(.16+.20*a),2.))*r.w*exp(-a*.38)/(1.+l*.5); g+=q/max(l,.03)*cos((l-c)*20.)*e*.16; } }
+    vec3 N=normalize(vec3(-g.x,1.,-g.y)); vec2 u=gl_FragCoord.xy/res, o=vec2(-g.x*1.2,-g.y*2.2)/(1.+ds*.20);
+    vec3 c=(texture2D(refl,u+o).rgb*.5+texture2D(refl,u+o*1.7).rgb*.25+texture2D(refl,u+o*.45).rgb*.25)/uExposure;
+    vec3 rf=reflect(-V,N); rf.y=abs(rf.y); c+=uSun*vec3(1.,1.32,1.5)*pow(max(dot(rf,uSunDir),0.),260.)*2.6*(1.-uNight)*(1.+.8*uBreath)*smoothstep(.0,.05,uSunDir.y);
+    float F=.03+.97*pow(1.-max(dot(N,V),0.),3.6); c=mix(c,haze(-V)*1.02,smoothstep(20.,60.,ds)*.96); F=mix(clamp(F*1.25+.10,0.,1.),1.,smoothstep(3.5,11.,ds));
+    gl_FragColor=vec4(done(c),F*smoothstep(0.,1.,ds)); }`;
+
+const pause = () => new Promise((r) => { setTimeout(r); });
+
+export function create({ renderer, small, reduced: still = false }) {
+  const light = createLight(), uni = { ...light, ...stoneUniforms(), refl: { value: null }, rings: { value: Array.from({ length: RINGS }, () => new THREE.Vector4(0, 0, -99, 0)) } };
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200); camera.rotation.order = 'YXZ';
+  const trash = [], keep = (x) => { trash.push(x); return x; };
+  // prima le cose piene e vicine, poi cielo e montagne, poi l'acqua: così non si calcola ciò che resta nascosto
+  const add = (object, order) => { object.frustumCulled = false; object.renderOrder = order; scene.add(object); return object; };
+  const mesh = (g, m, order) => add(new THREE.Mesh(keep(g), keep(m)), order);
+  const mirror = keep(new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType })); uni.refl.value = mirror.texture;
+
+  const sky = keep(createSky({ uniforms: uni })), ridges = keep(createRidges({ uniforms: uni })); add(sky.object, 2); add(ridges.object, 3);
+  const water = mesh(new THREE.PlaneGeometry(170, 70).rotateX(-Math.PI / 2).translate(0, 0, -29), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: uni, vertexShader: 'varying vec3 w; void main(){ w=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: WATER }), 4);
+  const route = createRoute(ROUTE), look = { route, near: NEAR, airGLSL: AIR, uniforms: uni }, thread = keep(createThread(look)), plane = keep(createPlane(look));
+  add(thread.object, 5); add(plane.object, 6);
+  const wet = [water];                     // ciò che non si vede nel riflesso
+
+  // ciottoli e fondale della riva, sempre uguali a ogni visita
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + rnd() * (b - a);
+  function pebbles(geometry, n) {
+    const ic = new Float32Array(n * 3), ik = new Float32Array(n * 4), m = new THREE.InstancedMesh(keep(geometry), keep(stoneMaterial(uni, { instanced: true })), n), o = new THREE.Object3D(), c = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      const z = rr(-1, small ? 4.3 : 3), x = small ? rr(-0.9, 2.2) : rr(-2.6, 2.6), s = 0.035 + 0.1 * rnd() ** 2.2;
+      o.position.set(x, shore(z, x) + s * 0.22, z); o.rotation.set(rr(-0.3, 0.3), rr(0, 6.3), rr(-0.3, 0.3)); o.scale.set(s * rr(0.9, 1.4), s * rr(0.45, 0.75), s * rr(0.8, 1.15)); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+      stoneColor(PEBBLES[Math.floor(rnd() * 7)], c).toArray(ic, i * 3); ik.set([1.6, rnd(), 20 + rnd() * 9, 1], i * 4);
+    }
+    geometry.setAttribute('ic', new THREE.InstancedBufferAttribute(ic, 3)); geometry.setAttribute('ik', new THREE.InstancedBufferAttribute(ik, 4));
+    keep(m); wet.push(add(m, 0));
+  }
+  function bed() {
+    const g = new THREE.PlaneGeometry(9, 9, 60, 60).rotateX(-Math.PI / 2), q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) q.setY(i, shore(q.getZ(i) - 0.6, q.getX(i)) - 0.012);
+    for (let i = 0; i < q.count; i++) { if (Math.abs(q.getX(i)) > 4.4) q.setX(i, Math.sign(q.getX(i)) * 90); if (q.getZ(i) < -4.4) q.setZ(i, -10); }
+    g.translate(0, 0, -0.6); g.computeVertexNormals(); wet.push(mesh(g, stoneMaterial(uni, { color: '#4a443d', look: [0.8, 0.8, 50, 1] }), 1));
+  }
+
+  let gone = false, built = false, height = 1, turn = 0, landed = null, before = 0, let3 = true, lastMove = -9, warmed = 0;
+  const ray = new THREE.Vector3(), eye = uni.uEye.value, seen = new THREE.Vector2(9, 9);
+  const ring = (x, z, strength) => { if (!still) uni.rings.value[turn++ % RINGS].set(x, z, light.t.value, strength); };
+  // dove si tocca l'acqua: [x, z, distanza], oppure null se si tocca il cielo
+  const onWater = (x, y) => { ray.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize(); if (ray.y > -0.02) return null; const k = -camera.position.y / ray.y; return [camera.position.x + ray.x * k, camera.position.z + ray.z * k, k]; };
+
+  return {
+    scene, camera, plane, thread, uniforms: uni,
+    maxDpr: 1.5,
+    async load() {
+      if (built) return;
+      const stone = keep(await bakeStone(renderer, small ? 1024 : 2048)); if (gone) { stone.dispose(); return; }
+      uni.stone.value = stone.grain; uni.stoneN.value = stone.bump;
+      // un pezzo alla volta, così intanto la pagina resta fluida
+      for (const o of createStones({ defs: STONES, uniforms: uni })) { keep(o.geometry); keep(o.material); add(o, 0); await pause(); if (gone) { trash.splice(0).forEach((x) => x.dispose()); return; } }
+      const n = small ? 320 : 380, detail = small ? 4 : 5; pebbles(rock(3.3, 0.4, 0.08, detail), n); await pause(); if (gone) return;
+      pebbles(rock(5.9, 0.6, 0.11, detail), n); bed(); built = true;
+      // riflesso e schermo sono due destinazioni diverse: si preparano entrambe
+      const screen = renderer.getRenderTarget(); renderer.setRenderTarget(mirror); const ready = renderer.compileAsync(scene, camera); renderer.setRenderTarget(screen);
+      await Promise.all([ready, renderer.compileAsync(scene, camera)]);
+    },
+    // il lago si disegna due volte (c'è il riflesso): tetto ai pixel, non solo alla densità
+    resize(w, h) { height = h; camera.aspect = w / h; this.maxDpr = small ? 1.75 : clamp(Math.sqrt(2.6e6 / (w * h)), 0.85, 1.5); },
+    // Il primo disegno di ogni materiale è lento: si fa in anticipo, un oggetto per fotogramma, in un angolo invisibile.
+    // Va chiamata prima di disegnare la scena in vista. Restituisce true quando ha finito.
+    warm(r) {
+      const list = scene.children, n = warmed >> 1, o = list[n]; if (!o) return true;
+      list.forEach((x) => { x.visible = x === o; }); r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
+      r.setRenderTarget(warmed % 2 ? null : mirror); r.render(scene, camera); r.setRenderTarget(null); r.setScissorTest(false);
+      list.forEach((x) => { x.visible = true; }); warmed++;
+      return false;
+    },
+    tap(x, y) { const q = onWater(x, y); if (q && q[2] < 20) ring(q[0], q[1], 1); },
+    update({ p, dt, time, pointer, reduced, day, breath = 0 }) {
+      const life = reduced ? 0 : 1, m = calm(p), k = ss(m, 0, 0.75), out = clamp(-m, 0, 1), port = 1 - ss(camera.aspect, 0.5, 1.3), b = breath * breath * (3 - 2 * breath);
+      setLight(light, day); light.t.value = time; light.uBreath.value = b;
+      light.uSunDir.value.set(lerp(-0.13, 0.05, port), Math.tan(THREE.MathUtils.degToRad(day.sunElevation)), -1).normalize();
+      // telecamera: si avvicina piano alle pietre; tenendo il respiro si china appena
+      camera.position.set(lerp(-0.05, 0.12, k) + port * 0.33 + life * pointer.x * 0.14, lerp(1, 0.86, k) + out * 0.22 + life * (pointer.y * 0.05 + Math.sin(time * 0.35) * 0.008 + b * 0.05), lerp(4.5, 3.75, k) + port * 1.55 + out * 0.7 - life * b * 0.16);
+      camera.rotation.set(lerp(-0.045, -0.075, k) + port * 0.125, 0, 0); camera.fov = lerp(38, 57, port); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); sky.update(camera);
+      // volo e atterraggio
+      const rest = ss(m, 0.52, 0.62), f = { head: route.paced(FLIGHT(p)), time, dt, reduced, rest, camera, height }; thread.update(f); plane.update(f);
+      if (rest > 0.95 && landed === false) ring(-0.46, -0.24, 1.2);
+      if (rest > 0.95) landed = true; else if (rest < 0.5 || landed === null) landed = false;
+      // lasciando andare il respiro parte un cerchio dalle pietre
+      if (breath < before && let3 && before > 0.12) { ring(SX, SZ + 0.2, 0.7 + before); let3 = false; } else if (breath > before) let3 = true;
+      before = breath;
+      // il cursore increspa l'acqua
+      if (life && time - lastMove > 0.42 && seen.distanceTo(pointer) > 0.03) { const q = seen.x < 9 && onWater(pointer.x, pointer.y); if (q && q[2] < 16) ring(q[0], q[1], 0.35); lastMove = time; seen.copy(pointer); }
+    },
+    render(r) {
+      const size = r.getDrawingBufferSize(light.res.value); mirror.setSize(Math.ceil(size.x * 0.42), Math.ceil(size.y * 0.42));
+      wet.forEach((o) => { o.visible = false; }); light.mir.value = -1; eye.copy(camera.position); eye.y *= -1; r.setRenderTarget(mirror); r.render(scene, camera);
+      wet.forEach((o) => { o.visible = true; }); light.mir.value = 1; eye.copy(camera.position); r.setRenderTarget(null); r.render(scene, camera);
+    },
+    // Le forme sono piccole e costose da rifare: uscendo si tengono. Sul telefono si libera solo lo specchio.
+    sleep() { if (small) mirror.setSize(2, 2); before = 0; },
+    dispose() { gone = true; trash.splice(0).forEach((x) => x.dispose()); },
+  };
+}

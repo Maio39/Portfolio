@@ -177,6 +177,7 @@ test('le scene non hanno colori o regole proprie', () => sceneSources().forEach(
 - `locate(scrollY, layout): {stage, local, scene, sceneP, next, veil}`; `veil` sale a 1 al cambio di scena e resta 0 tra tappe della stessa scena
 - Contratto di scena: `create(ctx): {load(), resize(w,h), update({p, dt, time, pointer, reduced, day}), render(renderer), dispose()}` con `ctx = {renderer, small, reduced, base}`
 - `load()` si risolve solo quando la scena è pronta da disegnare: deve finire con `await renderer.compileAsync(scene, camera)`, altrimenti lo scroll scatta. Facoltativo: `maxDpr`
+- Facoltativi: `warm(renderer)` prepara un oggetto per fotogramma prima che la scena compaia (true = finito); `tap(x, y)` riceve i tocchi fuori dai pulsanti; `maxDpr` limita la nitidezza. `still` può avere un'immagine per tappa
 - Facoltativo: `sleep()` al posto di `dispose()` quando si esce dalla scena: libera solo il pesante, così al ritorno non si ricompila nulla
 - Le scene si registrano in `src/scenes.js`: `{ nome: { still: { wide, tall }, open: () => import(...) } }`; `still` sta qui così è disponibile anche se il file della scena non arriva
 - `nextDpr({fps, dpr, cap}): number`: scende sotto 57 fps, minimo 0.85, risale sopra 58.5
@@ -218,15 +219,15 @@ La bozza `bosco-raggi` è bocciata da Marco (forzata, scollegata). Non si porta 
 
 ### Task 9: Lago e meditazione
 
-**Files:** Create `src/scenes/lake.js`, `src/look/{stone,ridges}.js`, `src/ui/Breath.jsx`; Test `src/ui/Breath.test.jsx`
+**Files:** Create `src/scenes/lake.js`, `src/look/{sky,stone,ridges}.js`, `src/engine/breath.js`, `src/ui/Breath.jsx`; Test `src/ui/Breath.test.jsx`
 
 **Interfaces:** Produces
 - `createStones({defs, uniforms})`, `STONE_GLSL`; `RIDGES_GLSL`: `vec4 ridges(vec3 world, vec3 eye)`
-- `lake` espone `setBreath(0..1)`; `<Breath onChange>` visibile solo nella tappa `meditazione`
+- `lake.update` riceve `breath` (0..1) da `src/engine/breath.js`; `<Breath onChange>` visibile solo nella tappa `meditazione`
 
-- [ ] **Step 1: Test**: tenendo premuto per 4 s arriva a 1, rilasciando per 5 s torna a 0; funziona con Spazio e Invio; perdere il fuoco rilascia; un trascinamento verticale di oltre 12 px annulla il respiro e lascia scorrere la pagina.
-- [ ] **Step 2:** Verificare che fallisca, poi portare `bozze-v3/sorgenti/meditazione/main.js` sull'intervallo `.4-.8`, spostando pietre e montagne in `src/look/`.
-- [ ] **Step 3:** Controllo di scena, anche durante il respiro. Commit `feat: add lake and breathing`.
+- [x] **Step 1: Test**: tenendo premuto per 4 s arriva a 1, rilasciando per 5 s torna a 0; funziona con Spazio e Invio; perdere il fuoco rilascia; un trascinamento verticale di oltre 12 px annulla il respiro e lascia scorrere la pagina.
+- [x] **Step 2:** Verificare che fallisca, poi portare `bozze-v3/sorgenti/meditazione/main.js` sull'intervallo `.4-.8`, spostando pietre e montagne in `src/look/`.
+- [x] **Step 3:** Controllo di scena, anche durante il respiro. Commit `feat: add lake and breathing`.
 
 ### Task 10: Passaggi e immagine di coerenza
 

@@ -7,9 +7,10 @@
     "sentiero": { "name": "Sentiero", "title": "Il mio percorso" },
     "salita": { "name": "Salita", "title": "Gli strumenti che uso", "text": "Una salita si affronta con l’attrezzatura giusta. Ecco la mia, e dove l’ho usata." },
     "progetti": { "name": "Isole", "title": "I miei progetti", "text": "Siti veri, fatti per persone vere." },
-    "meditazione": { "name": "Meditazione", "title": "Qui mi fermo", "text": "Il sole scende, il lago rallenta.", "breathe": "Respira con me", "how": "Tieni premuto per inspirare, lascia per espirare." },
+    "meditazione": { "name": "Meditazione", "title": "Qui mi fermo", "text": "Il sole scende, il lago rallenta.", "touch": "Tocca l’acqua: risponde.", "breathe": "Respira con me", "how": "Tieni premuto per inspirare, lascia per espirare." },
     "contatti": { "name": "Notte", "title": "Il viaggio continua. Scrivimi.", "text": "Per un progetto, una proposta o solo per un saluto." }
   },
+  "breath": { "hold": "Tieni premuto", "in": "Inspira", "full": "Lascia andare", "out": "Espira", "count_one": "{{count}} respiro", "count_other": "{{count}} respiri" },
   "path": {
     "now": "oggi", "job": "Lavoro", "course": "Formazione",
     "cloudhero": { "role": "Sviluppatore full-stack", "text": "Sviluppo da zero progetti su misura per i clienti. Seguo l’avvio, analizzo i dati per scegliere la struttura giusta e lavoro con team diversi. C#, JavaScript, SQL, NoSQL, Docker, Kubernetes." },

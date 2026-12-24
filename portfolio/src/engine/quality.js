@@ -9,15 +9,16 @@ export function nextDpr({ fps, dpr, cap }) {
 // energetico ferma tutto a 30 fotogrammi): si torna nitidi e non si riprova.
 // Decide una volta ogni 45 fotogrammi. Se una risalita fa rallentare, quel livello non si riprova.
 export function createQuality(cap) {
-  let n = 0, sum = 0, rose = false, top = cap, from = null, held = false;
+  let list = [], rose = false, top = cap, from = null, held = false;
   const q = {
     dpr: cap,
     limit(max) { if (max !== top) { held = false; from = null; } top = max; q.dpr = Math.min(q.dpr, max); q.pause(); },
-    pause() { n = 0; sum = 0; },
+    pause() { list = []; },
     frame(ms) {
       if (ms > 250) return q.pause();                  // scheda nascosta o computer in pausa
-      sum += ms; if (++n < 45) return undefined;
-      const was = q.dpr, fps = 1000 / (sum / n); q.pause();
+      list.push(ms); if (list.length < 45) return undefined;
+      // i 3 più lenti non contano: un inciampo isolato non dipende dai pixel, e cambiare nitidezza ne creerebbe un altro
+      const calm = list.sort((a, b) => a - b).slice(0, -3), was = q.dpr, fps = 1000 / (calm.reduce((a, b) => a + b) / calm.length); q.pause();
       if (held) return undefined;
       if (fps >= 57) from = null; else from ??= { fps, dpr: was };
       if (from && was === MIN) {

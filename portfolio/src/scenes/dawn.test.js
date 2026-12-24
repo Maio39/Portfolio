@@ -33,7 +33,7 @@ test('l’aereo si allontana: alla fine è largo meno del 40% di come parte', as
 });
 test('ogni file registrato esiste davvero', async () => {
   const { SCENES } = await vi.importActual('../scenes'); expect(SCENES.dawn).toBeTruthy();
-  Object.values(SCENES).forEach(({ still }) => [still.wide, still.tall].forEach((u) => expect(existsSync(`public/${u.slice(import.meta.env.BASE_URL.length)}`), u).toBe(true)));
+  Object.values(SCENES).flatMap(({ still }) => (still.wide ? [still] : Object.values(still))).forEach((still) => [still.wide, still.tall].forEach((u) => expect(existsSync(`public/${u.slice(import.meta.env.BASE_URL.length)}`), u).toBe(true)));
 });
 test('tornando all’alba il computer non ricarica nulla, il telefono solo le immagini', async () => {
   for (const [small, again] of [[false, 0], [true, 3]]) {

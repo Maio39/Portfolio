@@ -13,8 +13,10 @@ export const THREAD_RATIO = 0.036;          // spessore del filo rispetto all'ae
 // Il percorso comune di filo e aereo, percorso a velocità costante.
 export function createRoute(points, steps = 900) {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)), false, 'centripetal');
-  const list = curve.getSpacedPoints(steps), length = curve.getLength();
-  return { length, at(k, out) { const x = clamp(k, 0, 1) * steps, i = Math.min(steps - 1, Math.floor(x)); return out.lerpVectors(list[i], list[i + 1], x - i); } };
+  const list = curve.getSpacedPoints(steps), length = curve.getLength(), run = curve.getLengths(steps), all = run[steps];
+  // paced: quanta strada è fatta quando si passa per il punto k (0..1) dell'elenco. Punti fitti = volo lento.
+  const paced = (k) => { const x = clamp(k, 0, 1) * steps, i = Math.min(steps - 1, Math.floor(x)); return (run[i] + (run[i + 1] - run[i]) * (x - i)) / all; };
+  return { length, paced, at(k, out) { const x = clamp(k, 0, 1) * steps, i = Math.min(steps - 1, Math.floor(x)); return out.lerpVectors(list[i], list[i + 1], x - i); } };
 }
 
 // Punto del filo con il suo respiro: più ampio vicino all'aereo, fermo con "riduci movimento" e quando l'aereo si posa (rest = 1).

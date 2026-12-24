@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { dayAt } from '../look/day';
+import { breath } from './breath';
 import { createCast } from './cast';
 import { locate, measureLayout, nearScene } from './director';
 import { createQuality, dprCap } from './quality';
@@ -16,7 +17,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   const renderer = makeRenderer(canvas), small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const cast = createCast({ scenes, ctx: { renderer, small, reduced: calm.matches, base: import.meta.env.BASE_URL } });
   let width = 1, height = 1, layout = null, stale = true, lost = false, cover = 1, last = 0, raf = 0, shown = '', drawn = '', ratio = 0, flow = 0;
-  const failed = new Set();
+  const failed = new Set(), warm = new WeakSet();
   const quality = createQuality(2), stills = new Map();
   const stillReady = (url) => {
     if (!url) return false;
@@ -38,7 +39,9 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
     const at = locate(scrollY(), layout), day = dayAt(at.stage, at.local, stages), reduced = calm.matches;
     if (!lost) cast.want(at.scene, nearScene(at), now);
     const e = lost ? null : cast.get(at.scene);
-    let ready = e?.state === 'ready';
+    // chi è pronto ma non ancora in vista si prepara un pezzo per volta; poi il disegno vero copre tutto
+    if (!lost) cast.each((s) => { if (s.warm && !warm.has(s) && (s !== e?.scene || cover === 1)) { if (s.warm(renderer)) warm.add(s); drawn = ''; } });
+    let ready = e?.state === 'ready' && (!e.scene.warm || warm.has(e.scene));
 
     if (ready) {
       if (e.fitted !== width + height) { e.fitted = width + height; e.scene.resize(width, height); drawn = ''; }
@@ -46,11 +49,11 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
       const s = layout.stages.find((x) => x.id === at.stage), dpr = Math.min(quality.dpr, e.scene.maxDpr ?? 9);
       // lo scorrimento a scatti della rotella diventa un movimento continuo, uguale per ogni scena
       flow = shown !== at.scene || cover === 1 ? at.sceneP : flow + (at.sceneP - flow) * (1 - Math.exp(-dt * 4.5));
-      const p = reduced ? (s.span[0] + s.span[1]) / 2 : flow, key = `${at.scene} ${p} ${dpr}`;
+      const p = reduced ? (s.span[0] + s.span[1]) / 2 : flow, key = `${at.scene} ${p} ${dpr} ${breath.value}`;
       if (!reduced || drawn !== key) {               // con "riduci movimento" si disegna solo quando cambia tappa
         try {
           if (ratio !== dpr) { ratio = dpr; renderer.setPixelRatio(dpr); renderer.setSize(width, height, false); }
-          e.scene.update({ p, dt, time: reduced ? 0 : now / 1000, pointer: reduced ? pointer.set(0, 0) : pointer, reduced, day: reduced ? dayAt(at.stage, 0.5, stages) : day });
+          e.scene.update({ p, dt, time: reduced ? 0 : now / 1000, pointer: reduced ? pointer.set(0, 0) : pointer, reduced, breath: breath.value, day: reduced ? dayAt(at.stage, 0.5, stages) : day });
           e.scene.render(renderer); drawn = key;
         } catch (error) { e.error = error; cast.fail(at.scene); ready = false; }
       }
@@ -67,16 +70,16 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
     if (settled) shown = at.scene;
     if (ready && cover === 0 && !reduced) quality.frame(ms); else quality.pause();
 
-    const pick = scenes[at.scene]?.still, still = pick?.wide ? pick[width < height ? 'tall' : 'wide'] : pick, sky = `linear-gradient(${css(day.haze)}, ${css(day.veil)} 62%, ${css(day.shade)})`;
+    const one = scenes[at.scene]?.still, pick = one?.[at.stage] ?? one, still = pick?.wide ? pick[width < height ? 'tall' : 'wide'] : pick, sky = `linear-gradient(${css(day.haze)}, ${css(day.veil)} 62%, ${css(day.shade)})`;
     set(canvas, 'visibility', ready ? 'visible' : 'hidden');
     // con l'immagine ferma già arrivata l'attesa non si vede: il 3D le compare sopra piano
-    const poster = stillReady(still);
+    const poster = (ready && cover === 0) || stillReady(still);   // a 3D già in vista non serve scaricarla
     if (!ready || cover > 0) set(back, 'backgroundImage', still ? `url("${still}"), ${sky}` : sky);
     set(canvas, 'opacity', String(+(poster ? 1 - cover : 1).toFixed(3)));
     set(veil, 'backgroundColor', css(day.veil)); set(veil, 'opacity', String(+Math.max(at.veil, poster ? 0 : cover).toFixed(3)));
     root.style.setProperty('--shade', css(day.shade));
     fadeTexts(layout);
-    root.toggleAttribute('data-full', full.has(at.stage)); root.toggleAttribute('data-wide', wide.has(at.stage));
+    root.toggleAttribute('data-full', full.has(at.stage)); root.toggleAttribute('data-wide', wide.has(at.stage)); root.toggleAttribute('data-high', high.has(at.stage));
   }
 
   // I testi entrano ed escono con lo scorrimento, così due tappe non si sovrappongono mai.
@@ -94,6 +97,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   // un testo più alto dello schermo si ferma solo quando se ne vede la fine
   // e se il testo riempie lo schermo (telefono) l'ombra diventa uniforme
   const full = new Set(), wide = new Set(bodies.filter((b) => b.querySelector('.steps, .tech, .projects, .certs')).map((b) => b.parentElement.id));
+  const high = new Set(bodies.filter((b) => b.querySelector('.breathe')).map((b) => b.parentElement.id));
   const refresh = () => {
     stale = true; full.clear();
     bodies.forEach((b) => { b.style.setProperty('--tall', `${b.offsetHeight}px`); if (wide.has(b.parentElement.id) && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
@@ -102,6 +106,8 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   on(window, 'resize', refresh);
   on(document, 'visibilitychange', start);
   on(window, 'pointermove', (e) => { if (e.pointerType !== 'touch') aim.set((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2); }, { passive: true });
+  // un tocco fuori da link e pulsanti arriva alla scena (l'acqua del lago risponde)
+  on(window, 'pointerdown', (e) => { const s = cast.get(shown); if (s?.state === 'ready' && !e.target.closest?.('a, button')) s.scene.tap?.((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2); }, { passive: true });
   on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); lost = true; cast.clear(); onFail('lost', undefined); });
   on(canvas, 'webglcontextrestored', () => { lost = false; cover = 1; stale = true; });
   const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refresh);

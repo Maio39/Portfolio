@@ -19,3 +19,6 @@ export const LIGHT_GLSL = 'uniform float t,mir,uExposure; uniform vec2 res; unif
 // Nel riflesso (mir < 0) resta luce lineare: la pellicola passa una volta sola, sull'acqua.
 export const finishGLSL = (airGLSL) => `${airGLSL}
 vec3 finish(vec3 c,vec3 w,float z){ c*=uExposure; if(mir<0.) return c; return film(air(tone(c),w,z),gl_FragCoord.xy/res,t); }`;
+
+// Lo stesso per le superfici che calcolano da sé la propria aria (cielo, pietre, montagne, acqua).
+export const DONE_GLSL = 'vec3 done(vec3 c){ c*=uExposure; if(mir<0.) return c; return film(tone(c),gl_FragCoord.xy/res,t); }';
