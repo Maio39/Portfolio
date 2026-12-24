@@ -211,7 +211,7 @@ La bozza `bosco-raggi` è bocciata da Marco (forzata, scollegata). Non si porta 
 
 **Files:** Create `bozze-v3/bosco-nuovo.html` (prova), poi `src/scenes/forest.js`, `public/scenes/forest/*`; Test `src/scenes/forest.test.js`
 
-- [ ] **Step 1: Due inquadrature ferme**, con luce, filo e aereo di `src/look/`: (a) un fotogramma della ripresa del bosco reso in profondità con il metodo dell'alba e riportato alla luce dorata; (b) bosco 3D dal vivo, con tronchi e nebbia veri nello spazio. Se serve una foto nuova: elenco con fonte, licenza e peso, poi ok.
+- [x] **Step 1: Due inquadrature ferme**, con luce, filo e aereo di `src/look/`: (a) un fotogramma della ripresa del bosco reso in profondità con il metodo dell'alba e riportato alla luce dorata; (b) bosco 3D dal vivo, con tronchi e nebbia veri nello spazio. Se serve una foto nuova: elenco con fonte, licenza e peso, poi ok.
 - [ ] **Step 2:** Mostrarle a Marco affiancate ad alba e meditazione. **Fermarsi: sceglie Marco.**
 - [ ] **Step 3:** Bozza in movimento di quella scelta: la telecamera avanza lungo un sentiero, il filo lo segue fino a una radura luminosa, i tronchi vicini coprono filo e aereo. Il primo fotogramma continua la nebbia finale dell'alba. **Fermarsi: ok di Marco.**
 - [ ] **Step 4:** Test: nessun file video in `public/scenes/forest/`; peso sotto 3 MB computer e 1,2 MB telefono.
