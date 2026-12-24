@@ -6,8 +6,8 @@ export const facts = {
     { id: 'talentgarden', name: 'Talent Garden, Cybersecurity Bootcamp', from: 2021, to: 2022 },
   ],
   projects: [
-    { id: 'lollo', name: 'Lollo Aperipizza', url: 'https://lolloaperipizza.it', image: 'assets/lolloaperipizzaProject.png', tech: ['React', 'HTML', 'CSS', 'JavaScript'] },
-    { id: 'casadelpane', name: 'Casa del Pane', url: null, image: 'assets/casadelpaneProject.png', tech: ['HTML', 'CSS', 'JavaScript'] },
+    { id: 'lollo', name: 'Lollo Aperipizza', url: 'https://lolloaperipizza.it', image: 'assets/lollo.webp', tech: ['React', 'HTML', 'CSS', 'JavaScript'] },
+    { id: 'casadelpane', name: 'Casa del Pane', url: null, image: 'assets/casadelpane.webp', tech: ['HTML', 'CSS', 'JavaScript'] },
   ],
   certs: [
     { id: 'cyberops', name: 'CyberOps Associate', issuer: 'Cisco', badge: 'assets/CyberOpsAssoc.png', url: 'https://www.credly.com/badges/3c57aa86-476c-42bb-b843-a681c9d9dbf5/linked_in_profile' },
