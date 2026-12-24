@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { urlFor } from '../mode';
 
-export default function Dawn({ titleId, brief, openMode }) {
+export default function Dawn({ titleId, nextId, brief, openMode }) {
   const { t } = useTranslation();
   return (
     <>
@@ -10,7 +10,7 @@ export default function Dawn({ titleId, brief, openMode }) {
       <p>{t('stages.alba.text')}</p>
       {!brief && (
         <p className="actions">
-          <a className="button primary" href="#bosco" data-next>{t('stages.alba.start')}</a>
+          <a className="button primary" href={`#${nextId}`}>{t('stages.alba.start')}</a>
           <a className="button" href={urlFor(true)} onClick={(e) => openMode(e, true)}>{t('stages.alba.short')}</a>
         </p>
       )}

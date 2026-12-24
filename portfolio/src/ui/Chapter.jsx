@@ -9,11 +9,11 @@ import Contacts from './chapters/Contacts';
 
 const CONTENT = { alba: Dawn, mondo: World, bosco: Forest, sentiero: Path, salita: Climb, progetti: Projects, meditazione: Meditation, contatti: Contacts };
 
-export default function Chapter({ stage, brief, openMode }) {
+export default function Chapter({ stage, nextId, brief, openMode }) {
   const Content = CONTENT[stage.id];
   return (
     <section id={stage.id} className="chapter" style={{ '--length': stage.length }} aria-labelledby={`${stage.id}-titolo`} tabIndex={-1}>
-      <div className="chapter-body"><Content titleId={`${stage.id}-titolo`} brief={brief} openMode={openMode} /></div>
+      <div className="chapter-body"><Content titleId={`${stage.id}-titolo`} nextId={nextId} brief={brief} openMode={openMode} /></div>
     </section>
   );
 }
