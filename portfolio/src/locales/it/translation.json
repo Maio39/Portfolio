@@ -1,168 +1,27 @@
 {
-    "nav": {
-        "home": "Home",
-        "projects": "Progetti",
-        "about": "Chi Sono",
-        "work": "Esperienza",
-        "contact": "Contatti"
-    },
-    "hero": {
-        "greeting": "Ciao, sono Marco",
-        "tagline": "Questo è il mio Portfolio",
-        "cta": "Lavoriamo insieme"
-    },
-    "about": {
-        "mainTitle": "Chi Sono",
-        "mainDesc": "Uno sviluppatore Full Stack appassionato, specializzato nella creazione di sistemi ERP personalizzati e soluzioni digitali per aiutare le piccole e medie imprese a ottimizzare le operazioni e crescere attraverso la tecnologia.",
-        "profile": {
-            "title": "Ciao, sono Marco",
-            "desc": "Sono uno sviluppatore software con oltre 3 anni di esperienza nel settore tecnologico. Mi concentro sulla progettazione e lo sviluppo di sistemi digitali su misura — dalle piattaforme di gestione ERP agli strumenti aziendali intelligenti — aiutando le aziende a modernizzare e automatizzare il loro flusso di lavoro."
-        },
-        "techStack": {
-            "title": "Stack Tecnologico",
-            "desc": "Lavoro principalmente con .NET per sistemi backend e API, abbinato a SQL per la gestione dei dati. Sul frontend, mi piace sviluppare con React e TypeScript, creando UI moderne e responsive. Ho anche esperienza con Azure Cloud e le migliori pratiche di Cybersecurity."
-        },
-        "remote": {
-            "title": "Lavoro da remoto in tutto il mondo",
-            "desc": "Con sede in Italia, collaboro da remoto con clienti di diversi settori e fusi orari — offrendo soluzioni digitali su misura per ogni esigenza aziendale."
-        },
-        "passion": {
-            "title": "La Mia Passione per il Coding",
-            "desc": "Amo trasformare problemi aziendali complessi in soluzioni software pulite, efficienti e scalabili. Per me il coding non è solo un lavoro — è un modo per portare valore reale alle aziende e alle persone attraverso la tecnologia."
-        },
-        "contact": "Contattami",
-        "contactGrid": "Contattami"
-    },
-    "projects": {
-        "title": "I Miei Progetti",
-        "view_details": "Vedi Dettagli",
-        "items": [
-            {
-                "title": "MaiERP",
-                "desc": "Una soluzione ERP completamente personalizzabile progettata per le piccole e medie imprese.",
-                "subdesc": "Da logistica alla produzione, da inventario alle vendite – tutto in un posto.",
-                "tags": [
-                    "React",
-                    "C#",
-                    "SQL",
-                    "Azure"
-                ]
-            },
-            {
-                "title": "Lollo Aperipizza",
-                "desc": "Progetto web per un’attività di ristorazione a Cerro Maggiore, specializzata in aperipizza, cocktail e serate evento.",
-                "subdesc": "Ho realizzato il sito con l’obiettivo di valorizzare l’atmosfera informale del locale, rendendo facilmente accessibili menu, informazioni su location e contatti. Il sito è responsive e ottimizzato per la consultazione da mobile, canale principale dei clienti."
-            },
-            {
-                "title": "Casa del Pane",
-                "desc": "Realizzazione di un sito vetrina per un’attività di panificazione.",
-                "subdesc": "L’obiettivo era comunicare i valori artigianali del brand e facilitare il contatto con i clienti, con sezioni dedicate a pane artistico, pasticceria, caffetteria e catering."
-            }
-        ]
-    },
-    "certifications": {
-        "title": "Le Mie Certificazioni",
-        "show_credential": "Vedi Credenziale",
-        "items": [
-            {
-                "title": "CyberOps Associate",
-                "desc": "In questo corso, preparati per la certificazione Cisco Certified Cybersecurity Associate e acquisisci le competenze essenziali necessarie per ambiti ruoli di SOC Analyst in tutti i settori.",
-                "subdesc": "Imparerai come i team SOC rilevano e rispondono agli incidenti di sicurezza. Esplorerai anche le complessità dei concetti di sicurezza, monitoraggio, analisi basata su host, analisi delle intrusioni di rete e procedure delle policy di sicurezza. Questo corso si allinea perfettamente con il framework National Initiative for Cybersecurity Education (NICE) Cybersecurity Workforce per supportare un linguaggio coerente per l'educazione, la formazione e lo sviluppo della forza lavoro nella cybersecurity."
-            },
-            {
-                "title": "Deep - Cybersecurity Bootcamp",
-                "desc": "Deep è il Cybersecurity Bootcamp powered by Talent Garden. Tra i corsi di formazione blended più innovativi in circolazione, il programma combina la profonda rete digitale del network Talent Garden con l'expertise di cybersecurity della piattaforma di apprendimento Cybint Solution, una Ed-Tech company israeliana specializzata nella sicurezza militare internazionale. 13 intense ma affascinanti settimane di corso ti prepareranno per ruoli entry-level nella cybersecurity, un settore in rapida crescita con stipendi elevati e rapida progressione di carriera.",
-                "subdesc": ""
-            },
-            {
-                "title": "CCNA - Introduction to Networks",
-                "desc": "Costruisci le competenze necessarie per ruoli lavorativi di livello associate come Network Administrator, System Administrator o Network Engineer in questa serie di tre corsi. Ti preparerai anche a sostenere l'esame di certificazione Cisco Certified Network Associate (CCNA), una credenziale riconosciuta nel settore che convalida la tua expertise e apre le porte a interessanti opportunità professionali.",
-                "subdesc": "Inizia qui con CCNA: Introduction to Networks, il primo corso della serie. Dalla comprensione delle architetture e dei protocolli di rete alla padronanza dell'indirizzamento IP e dei fondamenti Ethernet, svilupperai conoscenze fondamentali e costruirai le tue basi di networking. Questo corso include anche laboratori interattivi e scenari del mondo reale per aiutarti ad acquisire esperienza pratica nella costruzione di reti locali (LAN), nell'implementazione di misure di sicurezza di rete e nella configurazione di router e switch."
-            }
-        ]
-    },
-    "work": {
-        "title": "Esperienza Lavorativa",
-        "items": [
-            {
-                "name": "Cloudhero",
-                "pos": "Sviluppatore Full-stack",
-                "duration": "2023 - Presente",
-                "title": "Sviluppo progetti personalizzati per clienti terzi da zero, utilizzando una gamma di tecnologie tra cui C#, HTML, CSS, Javascript, SQL, NoSQL, Docker e Kubernetes. Partecipo attivamente alla fase di startup di nuovi progetti, conducendo analisi dei dati per determinare la struttura dati ottimale. Collaboro con team interfunzionali per garantire che le soluzioni tecnologiche siano allineate con gli obiettivi aziendali e soddisfino le esigenze dei clienti."
-            },
-            {
-                "name": "Microsoft Cloud Developer Academy",
-                "pos": "Cloud Developer",
-                "duration": "2022 - 2023",
-                "title": "Questo corso si è basato principalmente sullo sviluppo Asp.Net. Abbiamo poi trattato il linguaggio C#, i database (SQL Server, SQLite, CosmosDB) e il mondo Azure (Azure Portal, Azure DevOps) e infine la pubblicazione di WebApp nel cloud."
-            },
-            {
-                "name": "Talent Garden - Cyber Security Bootcamp",
-                "pos": "Analista di Cyber Security",
-                "duration": "2021 - 2022",
-                "title": "Questo corso si è basato su concetti chiave per imparare linux e i sistemi operativi, conoscere i processi di digital forensics per analizzare le minacce nei dispositivi digitali, eseguire attacchi informatici, pratiche di difesa informatica e valutazione delle vulnerabilità, e infine acquisire familiarità con le ultime tendenze e tecnologie."
-            }
-        ]
-    },
-    "contact": {
-        "title": "Parliamone",
-        "desc": "Sia che tu voglia costruire un nuovo progetto, migliorare la tua piattaforma esistente o semplicemente dire ciao, sono qui per aiutarti.",
-        "name": "Nome Completo",
-        "email": "Indirizzo Email",
-        "message": "Il Tuo Messaggio",
-        "messagePlaceholder": "Ciao Marco, vorrei parlare di...",
-        "send": "Invia Messaggio",
-        "sending": "Invio in corso..."
-    },
-    "footer": {
-        "terms": "Termini e Condizioni",
-        "privacy": "Privacy Policy",
-        "rights": "Tutti i diritti riservati."
-    },
-    "maierp": {
-        "hero_title": "MaiERP – La Tua Soluzione ERP Personalizzata",
-        "hero_desc": "Non un software standard, ma la soluzione perfetta per il tuo business. Dalla logistica alla produzione, dall'inventario alle vendite – tutto in un unico posto.",
-        "why_choose": "Perché Scegliere MaiERP?",
-        "total_costumization": "Personalizzazione Totale",
-        "total_costumization_desc": "Ogni modulo è progettato per perfettamente corrispondere ai tuoi processi aziendali specifici.",
-        "fast_implementation": "Implementazione Rapida",
-        "fast_implementation_desc": "Da concetto a operazione completa in poche settimane.",
-        "advanced_analytics": "Analisi Avanzata",
-        "advanced_analytics_desc": "Dashboard intelligenti per decisioni guidate da dati e intelligenza in tempo reale.",
-        "guaranteed_scalability": "Scalabilità Garantita",
-        "guaranteed_scalability_desc": "Costruito per crescere con la tua azienda — senza limiti.",
-        "benefits_1": "Costi Operativi Ridotti",
-        "benefits_2": "Aumento della Produttività",
-        "benefits_3": "Tempo di Configurazione",
-        "benefits_3_desc": "2–4 settimane",
-        "benefits_4": "Rendimento Medio",
-        "benefits_4_desc": "6 mesi",
-        "analysis": "Analisi",
-        "analysis_desc": "Studio approfondito della struttura e del workflow della tua azienda.",
-        "design": "Progettazione",
-        "design_desc": "Architettura personalizzata intorno alle tue esigenze aziendali.",
-        "development": "Sviluppo",
-        "development_desc": "Implementazione rapida, testing e affinamento.",
-        "deployment": "Implementazione",
-        "deployment_desc": "Formazione, onboarding e supporto continuo.",
-        "logistics": "Logistica",
-        "manufacturing": "Produzione",
-        "ecommerce": "E-commerce",
-        "retail": "Retail",
-        "construction": "Costruzione",
-        "pharmaceutical": "Farmaceutica",
-        "food_beverage": "Cibo & Bevande",
-        "industrial_automation": "Automazione Industriale",
-        "ready_transform": "Pronto a Trasformare il Tuo Business?",
-        "book_consultation": "Prenota la tua consulenza gratuita e scopri come MaiERP può trasformare la tua azienda.",
-        "contact_me": "Contattami",
-        "real_impact": "Impatto Reale sul Business",
-        "how_it_works": "Come Funziona",
-        "industries_serve": "Settori che Serviamo",
-        "tech_stack": "Costruito con Tecnologie all'Avanguardia",
-        "tech_desc": "MaiERP combina moderne tecnologie web e architetture collaudate per offrire velocità, affidabilità e scalabilità senza interruzioni.",
-        "about_title": "Su MaiERP",
-        "about_desc": "MaiERP è una piattaforma ERP completamente personalizzabile progettata e sviluppata da Marco Maier, uno sviluppatore full-stack specializzato nella trasformazione digitale per piccole e medie imprese. Ogni funzionalità è progettata per semplificare i processi, ridurre i costi e aumentare le prestazioni operative.",
-        "about_link": "Chi Sono"
-    }
+  "nav": { "label": "Menu principale", "home": "Marco Maier, torna all’inizio", "about": "Chi sono", "work": "Esperienza", "projects": "Progetti", "contact": "Contatti", "brief": "In breve", "journey": "Torna al viaggio", "menu": "Menu", "close": "Chiudi", "language": "Lingua", "stages": "Tappe del viaggio", "skip": "Vai al contenuto" },
+  "stages": {
+    "alba": { "name": "Alba", "title": "Marco Maier", "role": "Sviluppatore full-stack", "text": "Costruisco applicazioni web su misura, dal database all’interfaccia. Qui comincia un giorno in viaggio con me.", "start": "Inizia il viaggio", "short": "Vai al sodo" },
+    "mondo": { "name": "Mondo", "title": "I miei viaggi", "text": "Ogni luogo mi ha lasciato qualcosa. Tocca un punto per leggere un ricordo." },
+    "bosco": { "name": "Bosco", "title": "Nel bosco rallento", "text": "La natura è il posto dove ritrovo il ritmo giusto.", "work": "Lavoro allo stesso modo: prima capisco il terreno, poi scelgo la strada." },
+    "sentiero": { "name": "Sentiero", "title": "Il mio percorso" },
+    "salita": { "name": "Salita", "title": "Gli strumenti che uso", "text": "Una salita si affronta con l’attrezzatura giusta. Ecco la mia, e dove l’ho usata." },
+    "progetti": { "name": "Isole", "title": "I miei progetti", "text": "Siti veri, fatti per persone vere." },
+    "meditazione": { "name": "Meditazione", "title": "Qui mi fermo", "text": "Il sole scende, il lago rallenta.", "breathe": "Respira con me", "how": "Tieni premuto per inspirare, lascia per espirare." },
+    "contatti": { "name": "Notte", "title": "Il viaggio continua. Scrivimi.", "text": "Per un progetto, una proposta o solo per un saluto." }
+  },
+  "path": {
+    "now": "oggi", "job": "Lavoro", "course": "Formazione",
+    "cloudhero": { "role": "Sviluppatore full-stack", "text": "Sviluppo da zero progetti su misura per i clienti. Seguo l’avvio, analizzo i dati per scegliere la struttura giusta e lavoro con team diversi. C#, JavaScript, SQL, NoSQL, Docker, Kubernetes." },
+    "microsoft": { "role": "Sviluppo cloud", "text": "ASP.NET, C#, SQL Server, SQLite, Cosmos DB, Azure e pubblicazione di web app nel cloud." },
+    "talentgarden": { "role": "Sicurezza informatica", "text": "Linux, analisi forense, attacco e difesa, ricerca delle vulnerabilità." }
+  },
+  "usedIn": { "title": "Dove l’ho usato", "cloudhero": "Cloudhero", "microsoft": "Microsoft Cloud Developer Academy", "lollo": "Lollo Aperipizza", "casadelpane": "Casa del Pane", "interfaces": "Interfacce web" },
+  "projects": {
+    "visit": "Visita il sito", "newTab": "si apre in una nuova scheda", "closed": "Attività chiusa", "shot": "Schermata del sito {{name}}",
+    "lollo": { "text": "Sito per un locale di Cerro Maggiore: aperipizza, cocktail e serate evento. Menu, posizione e contatti a portata di mano, pensato prima di tutto per il telefono." },
+    "casadelpane": { "text": "Sito vetrina per il panificio di Michela e Antonella: pane artistico, pasticceria, caffetteria e catering." }
+  },
+  "certs": { "title": "Certificazioni", "verify": "Verifica" },
+  "contact": { "email": "Scrivimi un’email", "linkedin": "LinkedIn", "github": "GitHub", "copy": "Copia indirizzo", "copied": "Indirizzo copiato", "again": "Torna all’alba" }
 }
