@@ -171,18 +171,20 @@ test('le scene non hanno colori o regole proprie', () => sceneSources().forEach(
 
 ### Task 6: Regista, canvas e qualità automatica
 
-**Files:** Create `src/engine/{director,stage,quality}.js`; Modify `src/ui/App.jsx`; Test `src/engine/engine.test.js`
+**Files:** Create `src/engine/{director,cast,stage,quality}.js`, `src/scenes.js`, `src/ui/{Backdrop.jsx,useKeepPlace.js,webgl.js}`, `lab/director.html`; Modify `src/ui/App.jsx`; Test `src/engine/engine.test.js`
 
 **Interfaces:** Produces
 - `locate(scrollY, layout): {stage, local, scene, sceneP, next, veil}`; `veil` sale a 1 al cambio di scena e resta 0 tra tappe della stessa scena
-- Contratto di scena: `create(ctx): {load(), resize(w,h), update({p, dt, time, pointer, reduced, day}), render(renderer), dispose(), still: string}` con `ctx = {renderer, small, reduced, base}`
+- Contratto di scena: `create(ctx): {load(), resize(w,h), update({p, dt, time, pointer, reduced, day}), render(renderer), dispose()}` con `ctx = {renderer, small, reduced, base}`
+- `load()` si risolve solo quando la scena è pronta da disegnare: deve finire con `await renderer.compileAsync(scene, camera)`, altrimenti lo scroll scatta. Facoltativo: `maxDpr`
+- Le scene si registrano in `src/scenes.js`: `{ nome: { still, open: () => import(...) } }`; `still` sta qui così è disponibile anche se il file della scena non arriva
 - `nextDpr({fps, dpr, cap}): number`: scende sotto 57 fps, minimo 0.85, risale sopra 58.5
-- `createStage(canvas, {scenes, layout, onFail})`
+- `createStage(root, {scenes, stages, onFail})`
 
-- [ ] **Step 1: Test**: `locate` all'inizio, a metà e alla fine di ogni tappa; velo 0 tra `sentiero` e `salita`, 1 tra `bosco` e `sentiero`; stessa tappa e stesso `local` dopo un cambio di altezza della finestra; al massimo due scene vive dopo aver attraversato tutto il viaggio; `load()` che fallisce attiva `still` senza errori; `webglcontextlost` attiva `onFail`; `nextDpr` nei tre casi.
-- [ ] **Step 2:** Verificare che fallisca, poi implementare. La scena successiva si carica quando la corrente supera `local > .35`; finché non è pronta si vede il velo del colore di `dayAt`. Senza WebGL2 si passa a `brief`. A scheda nascosta il disegno si ferma.
-- [ ] **Step 3:** Prova nel browser con due scene di prova: salto da `#alba` a `#contatti`, nessun fotogramma nero (luminosità media sempre diversa da 0) e testo visibile entro 300 ms.
-- [ ] **Step 4:** Commit `feat: add scene director`.
+- [x] **Step 1: Test**: `locate` all'inizio, a metà e alla fine di ogni tappa; velo 0 tra `sentiero` e `salita`, 1 tra `bosco` e `sentiero`; stessa tappa e stesso `local` dopo un cambio di altezza della finestra; al massimo due scene vive dopo aver attraversato tutto il viaggio; `load()` che fallisce attiva `still` senza errori; `webglcontextlost` attiva `onFail`; `nextDpr` nei tre casi.
+- [x] **Step 2:** Verificare che fallisca, poi implementare. La scena successiva si carica quando la corrente supera `local > .35`; finché non è pronta si vede il velo del colore di `dayAt`. Senza WebGL2 si passa a `brief`. A scheda nascosta il disegno si ferma.
+- [x] **Step 3:** Prova nel browser con due scene di prova: salto da `#alba` a `#contatti`, nessun fotogramma nero (luminosità media sempre diversa da 0) e testo visibile entro 300 ms.
+- [x] **Step 4:** Commit `feat: add scene director`.
 
 ## Fase C: prime tre scene
 

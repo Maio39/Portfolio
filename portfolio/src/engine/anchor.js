@@ -2,7 +2,7 @@
 const sections = () => [...document.querySelectorAll('main > section')];
 
 export const pickStage = (list, line) => list.reduce((id, s) => (s.top <= line ? s.id : id), list[0]?.id);
-export const currentStage = () => pickStage(sections().map((s) => ({ id: s.id, top: s.getBoundingClientRect().top })), window.innerHeight * 0.4);
+export const currentStage = () => pickStage(sections().map((s) => ({ id: s.id, top: s.getBoundingClientRect().top })), window.innerHeight * 0.5);
 export const mustJump = (ids, from, to) => Math.abs(ids.indexOf(from) - ids.indexOf(to)) > 2;
 
 export function hashId() {

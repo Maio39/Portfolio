@@ -1,6 +1,6 @@
 // Prove nel browser vero, senza finestra e senza dipendenze.
 // shoot({ url, width, height, dpr, reducedMotion, lang, steps }) => risultati dei passi 'eval'
-// passi: { scroll: 0..1 } | { wait: ms } | { shot: 'file.jpg' } | { eval: 'js' } | { pointer: [x, y] } | { click: 'css' } | { key: 'Escape' } | { goto: url }
+// passi: { scroll: 0..1 } | { wait: ms } | { shot: 'file.jpg' } | { eval: 'js' } | { pointer: [x, y] } | { click: 'css' } | { key: 'Escape' } | { goto: url } | { size: [w, h] }
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -40,6 +40,7 @@ export async function shoot({ url, width = 1440, height = 810, dpr = 1, reducedM
     const out = [];
     for (const s of steps) {
       if ('goto' in s) await open(s.goto);
+      if ('size' in s) await send('Emulation.setDeviceMetricsOverride', { width: s.size[0], height: s.size[1], deviceScaleFactor: dpr, mobile: width < 700 });
       if ('scroll' in s) await run(`scrollTo({ top: ${s.scroll} * (document.documentElement.scrollHeight - innerHeight), behavior: 'instant' })`);
       if ('wait' in s) await sleep(s.wait);
       if ('eval' in s) out.push(await run(s.eval));

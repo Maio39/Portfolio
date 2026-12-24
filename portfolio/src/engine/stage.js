@@ -1,0 +1,102 @@
+import * as THREE from 'three';
+import { dayAt } from '../look/day';
+import { createCast } from './cast';
+import { locate, measureLayout, nearScene } from './director';
+import { createQuality, dprCap } from './quality';
+
+const css = (c) => `#${c.getHexString()}`;
+const webgl = (canvas) => new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+
+// Un solo canvas dietro ai testi. root contiene [data-back] (immagine ferma o cielo), canvas, [data-veil].
+// scenes = { nome: { still, open: () => import(...) } }; ogni scena segue il contratto create(ctx).
+export function createStage(root, { scenes, stages, onFail = () => {}, makeRenderer = webgl, measure = () => measureLayout(stages), scrollY = () => window.scrollY, manual = false }) {
+  const canvas = root.querySelector('canvas'), back = root.querySelector('[data-back]'), veil = root.querySelector('[data-veil]');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const pointer = new THREE.Vector2(), aim = new THREE.Vector2();
+  const renderer = makeRenderer(canvas), small = Math.min(window.innerWidth, window.innerHeight) < 600;
+  const cast = createCast({ scenes, ctx: { renderer, small, reduced: calm.matches, base: import.meta.env.BASE_URL } });
+  let width = 1, height = 1, layout = null, stale = true, lost = false, cover = 1, last = 0, raf = 0, shown = '', drawn = '', ratio = 0;
+  const failed = new Set();
+  const quality = createQuality(2);
+
+  function fit() {
+    width = canvas.clientWidth || window.innerWidth; height = canvas.clientHeight || window.innerHeight;
+    quality.limit(dprCap({ width, height, small, density: window.devicePixelRatio || 1 }));
+    renderer.setSize(width, height, false); cast.each((s) => s.resize(width, height)); drawn = '';
+  }
+  const set = (el, key, value) => { if (el.style[key] !== value) el.style[key] = value; };
+
+  function frame(now) {
+    const ms = last ? now - last : 16; last = now; const dt = Math.min(ms / 1000, 0.1);
+    if (stale) { stale = false; layout = measure(); fit(); }
+    if (!layout.stages.length) return;
+    const at = locate(scrollY(), layout), day = dayAt(at.stage, at.local, stages), reduced = calm.matches;
+    if (!lost) cast.want(at.scene, nearScene(at), now);
+    const e = lost ? null : cast.get(at.scene);
+    let ready = e?.state === 'ready';
+
+    if (ready) {
+      if (e.fitted !== width + height) { e.fitted = width + height; e.scene.resize(width, height); drawn = ''; }
+      pointer.lerp(aim, 1 - Math.exp(-dt * 4));
+      const s = layout.stages.find((x) => x.id === at.stage), dpr = Math.min(quality.dpr, e.scene.maxDpr ?? 9);
+      const p = reduced ? (s.span[0] + s.span[1]) / 2 : at.sceneP, key = `${at.scene} ${p} ${dpr}`;
+      if (!reduced || drawn !== key) {               // con "riduci movimento" si disegna solo quando cambia tappa
+        try {
+          if (ratio !== dpr) { ratio = dpr; renderer.setPixelRatio(dpr); renderer.setSize(width, height, false); }
+          e.scene.update({ p, dt, time: reduced ? 0 : now / 1000, pointer: reduced ? pointer.set(0, 0) : pointer, reduced, day: reduced ? dayAt(at.stage, 0.5, stages) : day });
+          e.scene.render(renderer); drawn = key;
+        } catch (error) { e.error = error; cast.fail(at.scene); ready = false; }
+      }
+    }
+    if (e?.state === 'failed' && !failed.has(at.scene)) { failed.add(at.scene); if (e.error) console.warn(`Scena ${at.scene} non disponibile`, e.error); onFail('load', at.scene); }
+
+    // cover: velo dell'attesa. Pieno subito se la scena non c'è, poi si scioglie in mezzo secondo.
+    const settled = lost || ready || e?.state === 'failed';
+    if (!settled || (shown && shown !== at.scene && at.veil < 1 && cover < 1)) cover = 1; else cover = Math.max(0, cover - dt / 0.5);
+    if (settled) shown = at.scene;
+    if (ready && cover === 0 && !reduced) quality.frame(ms); else quality.pause();
+
+    const still = scenes[at.scene]?.still, sky = `linear-gradient(${css(day.haze)}, ${css(day.veil)} 62%, ${css(day.shade)})`;
+    set(canvas, 'visibility', ready ? 'visible' : 'hidden');
+    if (!ready) set(back, 'backgroundImage', still ? `url("${still}"), ${sky}` : sky);
+    set(veil, 'backgroundColor', css(day.veil)); set(veil, 'opacity', String(+Math.max(at.veil, cover).toFixed(3)));
+    root.style.setProperty('--shade', css(day.shade));
+    fadeTexts(layout);
+    root.toggleAttribute('data-full', full.has(at.stage));
+  }
+
+  // I testi entrano ed escono con lo scorrimento, così due tappe non si sovrappongono mai.
+  const bodies = stages.map((s) => document.getElementById(s.id)?.querySelector('.chapter-body')).filter(Boolean);
+  function fadeTexts({ vh }) {
+    const rects = bodies.map((b) => b.getBoundingClientRect());
+    bodies.forEach((b, i) => {
+      const enter = rects[i].top / vh, exit = 1 - rects[i].bottom / vh;
+      set(b, 'opacity', String(+Math.max(0, Math.min(1, (0.62 - enter) / 0.3, (0.5 - exit) / 0.3)).toFixed(3)));
+    });
+  }
+
+  const loop = (now) => { raf = requestAnimationFrame(loop); frame(now); };
+  const start = () => { cancelAnimationFrame(raf); last = 0; if (!manual && !document.hidden) raf = requestAnimationFrame(loop); };
+  // un testo più alto dello schermo si ferma solo quando se ne vede la fine
+  // e se il testo riempie lo schermo (telefono) l'ombra diventa uniforme
+  const full = new Set();
+  const refresh = () => {
+    stale = true; full.clear();
+    bodies.forEach((b) => { b.style.setProperty('--tall', `${b.offsetHeight}px`); if (b.firstElementChild && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
+  };
+  const events = new AbortController(), on = (target, type, fn, o = {}) => target.addEventListener(type, fn, { signal: events.signal, ...o });
+  on(window, 'resize', refresh);
+  on(document, 'visibilitychange', start);
+  on(window, 'pointermove', (e) => { if (e.pointerType !== 'touch') aim.set((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2); }, { passive: true });
+  on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); lost = true; cast.clear(); onFail('lost', undefined); });
+  on(canvas, 'webglcontextrestored', () => { lost = false; cover = 1; stale = true; });
+  const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refresh);
+  bodies.forEach((b) => watch?.observe(b));
+  refresh(); start();
+
+  return {
+    frame,
+    get state() { return { dpr: ratio, shown, lost }; },
+    dispose() { cancelAnimationFrame(raf); events.abort(); watch?.disconnect(); cast.clear(); bodies.forEach((b) => { b.style.opacity = ''; b.style.removeProperty('--tall'); }); renderer.dispose(); },
+  };
+}

@@ -26,7 +26,7 @@ p { margin: 0; max-width: 58ch; text-wrap: pretty; }
 /* Fondo provvisorio della fase A: una sola giornata, dall'alba alla notte. Le scene 3D lo copriranno. */
 .journey { background: linear-gradient(#4a2c12, #6a431c 14%, #57462b 30%, #41514f 46%, #5c4a30 62%, #6b3d22 76%, #2b2233 90%, #11131d); }
 .journey .chapter { min-height: 100svh; display: flex; align-items: flex-end; padding: calc(var(--bar) + 40px) var(--side) clamp(56px, 10vh, 110px); box-sizing: border-box; }
-.journey .chapter-body { display: grid; gap: 20px; width: 100%; max-width: 1240px; }
+.journey .chapter-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; width: 100%; max-width: 1240px; }
 .journey .chapter-body > p { font-size: clamp(1.08rem, 1.45vw, 1.3rem); line-height: 1.45; max-width: 40ch; }
 .journey .button.primary { background: var(--light); border-color: var(--light); color: var(--ink); }
 .journey a:not(.button) { text-decoration: underline; text-underline-offset: 4px; }
@@ -51,7 +51,7 @@ p { margin: 0; max-width: 58ch; text-wrap: pretty; }
 /* ---------- in breve: il foglio di carta ---------- */
 .brief { background: var(--paper); color: var(--ink); min-height: 100svh; padding: calc(var(--bar) + 40px) var(--side) 80px; }
 .brief .chapter { scroll-margin-top: calc(var(--bar) + 24px); max-width: 860px; margin: 0 auto; padding: 0 0 56px; }
-.brief .chapter-body { display: grid; gap: 14px; }
+.brief .chapter-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .brief h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); }
 .brief h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); max-width: none; }
 .brief h3 { font-size: 1.25rem; }
@@ -97,3 +97,19 @@ p { margin: 0; max-width: 58ch; text-wrap: pretty; }
   .menu-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .rail a::after, .rail span, .bar nav, .bar.open nav { transition: none; } }
+
+/* ---------- sfondo 3D ---------- */
+.backdrop { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 0; background: var(--night); }
+.backdrop > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.backdrop [data-back] { background-size: cover; background-position: center; }
+.backdrop.flat [data-back] { background-image: linear-gradient(#4a2c12, #2b2233); }
+/* ombra che tiene leggibili i testi, col colore delle ombre della scena */
+.scrim { background: linear-gradient(to top, color-mix(in srgb, var(--shade, #2b2233) 55%, #000) 5%, transparent 95%), linear-gradient(to right, color-mix(in srgb, var(--shade, #2b2233) 55%, #000), transparent 78%); opacity: .74; }
+@media (max-width: 859px) {
+  .scrim::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); opacity: 0; transition: opacity .3s; }
+  .backdrop[data-full] .scrim::before { opacity: .9; }
+}
+.journey.live { position: relative; z-index: 1; background: none; }
+.live .chapter { display: block; padding: 0; min-height: calc(var(--length) * 100svh); }
+.live .chapter-body { grid-template-columns: minmax(0, 1fr); position: sticky; top: min(0px, calc(100svh - var(--tall, 0px))); min-height: 100svh; max-width: none; box-sizing: border-box; align-content: end; padding: calc(var(--bar) + 40px) var(--side) clamp(56px, 10vh, 110px); }
+.live .chapter-body > .steps, .live .chapter-body > .tech, .live .chapter-body > .projects, .live .chapter-body > .certs { max-width: 1240px; }

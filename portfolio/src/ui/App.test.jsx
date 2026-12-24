@@ -50,3 +50,11 @@ test('in breve si presenta senza parlare del viaggio, ed Esperienza resta sotto 
   expect(screen.queryByText(/giorno in viaggio/)).toBeNull();
   expect(screen.getByText(/dal database all’interfaccia/)).toBeTruthy();
 });
+test('senza scheda grafica adatta si parte da "In breve", e il viaggio resta raggiungibile', () => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null); window.history.replaceState(null, '', '/');
+  render(<App scenes={{ dawn: {} }} />);
+  expect(document.querySelector('main').className).toBe('brief');
+  fireEvent.click(screen.getByRole('link', { name: 'Torna al viaggio' }));
+  expect(document.querySelectorAll('main > section')).toHaveLength(7); expect(document.querySelector('canvas')).toBeNull();
+  vi.restoreAllMocks();
+});

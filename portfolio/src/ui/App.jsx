@@ -3,20 +3,28 @@ import { useTranslation } from 'react-i18next';
 import { facts } from '../content/facts';
 import { visibleStages } from '../content/stages';
 import { currentStage, goTo, hashId } from '../engine/anchor';
+import { SCENES } from '../scenes';
+import Backdrop from './Backdrop';
 import Brief from './Brief';
 import Chapter from './Chapter';
 import Nav from './Nav';
 import Rail from './Rail';
 import { BRIEF_IDS, isBriefUrl, urlFor } from './mode';
+import { useKeepPlace } from './useKeepPlace';
 import { useStage } from './useStage';
+import { hasWebGL2 } from './webgl';
 
-const all = visibleStages(facts);
+const all = visibleStages(facts), short = all.filter((s) => BRIEF_IDS.includes(s.id));
 
-export default function App() {
+export default function App({ scenes = SCENES }) {
   const { t, i18n } = useTranslation();
-  const [brief, setBrief] = useState(isBriefUrl);
-  const stages = brief ? all.filter((s) => BRIEF_IDS.includes(s.id)) : all;
+  const has3D = Object.keys(scenes).length > 0;
+  const [able] = useState(() => has3D && hasWebGL2());
+  // Senza scheda grafica adatta si parte da "In breve"; il viaggio resta raggiungibile, senza 3D.
+  const [brief, setBrief] = useState(() => isBriefUrl() || (has3D && !able));
+  const live = able && !brief, stages = brief ? short : all;
   const stage = useStage(stages[0].id, brief);
+  useKeepPlace(stages);
   const landing = useRef(true), kept = useRef(null);
 
   // Arrivo da link diretto, tasto Indietro o cambio di versione: si va alla tappa senza animazione.
@@ -68,7 +76,8 @@ export default function App() {
     <div onClick={onClick}>
       <a className="skip" href="#alba">{t('nav.skip')}</a>
       <Nav stages={stages} stage={stage} brief={brief} openMode={openMode} onLanguage={onLanguage} />
-      <Frame>
+      {live && <Backdrop scenes={scenes} stages={stages} />}
+      <Frame live={live}>
         {stages.map((s, i) => <Chapter key={s.id} stage={s} nextId={stages[i + 1]?.id} brief={brief} openMode={openMode} />)}
       </Frame>
       {!brief && <Rail stages={stages} stage={stage} />}
@@ -76,4 +85,4 @@ export default function App() {
   );
 }
 
-const Journey = ({ children }) => <main id="contenuto" className="journey">{children}</main>;
+const Journey = ({ live, children }) => <main id="contenuto" className={`journey${live ? ' live' : ''}`}>{children}</main>;

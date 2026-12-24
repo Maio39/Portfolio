@@ -1,0 +1,111 @@
+import { STAGES } from '../content/stages';
+import { createCast } from './cast';
+import { locate, nearScene, yOf } from './director';
+import { createQuality, nextDpr } from './quality';
+import { createStage } from './stage';
+
+const list = STAGES.filter((s) => s.id !== 'mondo');
+const plan = (vh, stages = list) => { let top = 0; return { vh, stages: stages.map((s) => { const height = s.length * vh, r = { ...s, top, height }; top += height; return r; }) }; };
+const L = plan(800), row = (id) => L.stages.find((s) => s.id === id), edge = (id) => row(id).top - 400, end = L.stages.at(-1).top + L.stages.at(-1).height - 800;
+const settle = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+
+test('dall’inizio alla fine del viaggio', () => {
+  expect(locate(0, L)).toMatchObject({ stage: 'alba', local: 0, scene: 'dawn', sceneP: 0, veil: 0, prev: null, next: 'forest' });
+  expect(locate(end, L)).toMatchObject({ stage: 'contatti', local: 1, scene: 'lake', sceneP: 1, veil: 0, next: null });
+  expect(locate(-50, L).local).toBe(0); expect(locate(end + 99, L).local).toBe(1);
+});
+test('a metà di ogni tappa si è a metà della sua parte di scena', () => L.stages.forEach((s) => {
+  const r = locate(yOf({ stage: s.id, local: 0.5 }, L), L);
+  expect(r.stage).toBe(s.id); expect(r.local).toBeCloseTo(0.5); expect(r.sceneP).toBeCloseTo((s.span[0] + s.span[1]) / 2);
+}));
+test('il velo copre solo il cambio di luogo', () => {
+  expect(locate(edge('sentiero'), L).veil).toBe(1); expect(locate(edge('sentiero') - 1, L).veil).toBe(1);
+  expect(locate(edge('salita'), L).veil).toBe(0); expect(locate(edge('meditazione'), L).veil).toBe(0);
+});
+test('un link diretto arriva con il velo già aperto', () => L.stages.forEach((s) => { const r = locate(s.top, L); expect(r.stage).toBe(s.id); expect(r.veil).toBe(0); }));
+test('ruotare lo schermo lascia nello stesso punto', () => {
+  const B = plan(390);
+  for (let y = 0; y <= end; y += 777) { const a = locate(y, L), b = locate(yOf(a, B), B); expect(b.stage).toBe(a.stage); expect(b.local).toBeCloseTo(a.local, 5); }
+});
+test('si prepara la scena verso cui si sta andando', () => {
+  const at = (stage, local) => nearScene(locate(yOf({ stage, local }, L), L));
+  expect(at('bosco', 0.5)).toBe('ridge'); expect(at('bosco', 0.1)).toBe('dawn'); expect(at('bosco', 0.3)).toBeNull(); expect(at('sentiero', 0.9)).toBeNull();
+});
+
+const stock = (over = {}) => {
+  const alive = new Set(), seen = []; let most = 0;
+  const scenes = Object.fromEntries(['dawn', 'forest', 'ridge', 'lake'].map((n) => [n, { still: `${n}.webp`, open: async () => ({ create: () => { alive.add(n); seen.push(n); most = Math.max(most, alive.size); return { load: async () => { if (n === over.broken) throw new Error('rete'); }, resize() {}, update: over.update ?? (() => {}), render() {}, dispose: () => alive.delete(n) }; } }) }]));
+  return { scenes, alive, seen, most: () => most };
+};
+test('mai più di due scene vive, avanti e indietro', async () => {
+  const s = stock(), cast = createCast({ scenes: s.scenes, ctx: {} }); let now = 0;
+  for (const dir of [1, -1]) for (let k = 0; k <= 200; k++) { const r = locate(end * (dir > 0 ? k : 200 - k) / 200, L); cast.want(r.scene, nearScene(r), (now += 50)); await settle(); }
+  expect(new Set(s.seen).size).toBe(4); expect(s.most()).toBe(2);
+});
+test('trascinando in fretta la barra non si caricano le scene di passaggio', async () => {
+  const s = stock(), cast = createCast({ scenes: s.scenes, ctx: {} });
+  for (const [n, t] of [['dawn', 0], ['forest', 500], ['ridge', 530], ['lake', 560], ['lake', 700]]) { cast.want(n, null, t); await settle(); }
+  expect(s.seen).toEqual(['dawn', 'lake']); expect(cast.get('lake').state).toBe('ready');
+});
+test('una scena che non si carica è segnata, senza errori', async () => {
+  const s = stock({ broken: 'dawn' }), cast = createCast({ scenes: s.scenes, ctx: {} });
+  cast.want('dawn', null, 0); await settle();
+  expect(cast.get('dawn').state).toBe('failed'); expect(s.alive.size).toBe(0);
+  cast.want('sconosciuta', null, 999); cast.want('sconosciuta', null, 1200); expect(cast.get('sconosciuta').state).toBe('failed');
+});
+
+test('la qualità scende se fatica e risale se avanza', () => {
+  expect(nextDpr({ fps: 40, dpr: 1.5, cap: 2 })).toBeLessThan(1.5); expect(nextDpr({ fps: 20, dpr: 0.9, cap: 2 })).toBe(0.85);
+  expect(nextDpr({ fps: 60, dpr: 1.5, cap: 2 })).toBeGreaterThan(1.5); expect(nextDpr({ fps: 60, dpr: 1.98, cap: 2 })).toBe(2);
+  expect(nextDpr({ fps: 58, dpr: 1.5, cap: 2 })).toBe(1.5);
+});
+test('la qualità non fa avanti e indietro', () => {
+  const q = createQuality(2); let changes = 0, was = q.dpr;
+  for (let i = 0; i < 3000; i++) { q.frame(q.dpr > 1.4 ? 25 : 16.6); if (q.dpr !== was) { changes++; was = q.dpr; } }
+  expect(q.dpr).toBeLessThanOrEqual(1.4); expect(changes).toBeLessThan(8);
+});
+
+const setup = (over) => {
+  document.body.innerHTML = `<div id="r"><div data-back></div><canvas></canvas><div data-veil></div></div><main>${list.map((s) => `<section id="${s.id}"><div class="chapter-body"></div></section>`).join('')}</main>`;
+  const s = stock(over), root = document.getElementById('r'), canvas = root.querySelector('canvas'), onFail = vi.fn(), draws = [];
+  const renderer = { setPixelRatio() {}, setSize() {}, dispose: vi.fn() }; let y = 0;
+  const stage = createStage(root, { scenes: s.scenes, stages: list, onFail, makeRenderer: () => renderer, measure: () => L, scrollY: () => y, manual: true });
+  return { ...s, root, canvas, onFail, stage, renderer, draws, to: (v) => { y = v; }, veil: () => +root.querySelector('[data-veil]').style.opacity, back: () => root.querySelector('[data-back]').style.backgroundImage };
+};
+test('finché la scena non è pronta c’è il velo, poi si apre', async () => {
+  const s = setup(); s.stage.frame(0); expect(s.veil()).toBe(1); expect(s.canvas.style.visibility).toBe('hidden');
+  await settle(); for (let t = 16; t < 1500; t += 16) s.stage.frame(t);
+  expect(s.veil()).toBe(0); expect(s.canvas.style.visibility).toBe('visible');
+});
+test('se una scena non si carica resta la sua immagine ferma', async () => {
+  const s = setup({ broken: 'dawn' }); s.stage.frame(0); await settle(); for (let t = 16; t < 1500; t += 16) s.stage.frame(t);
+  expect(s.back()).toContain('dawn.webp'); expect(s.canvas.style.visibility).toBe('hidden'); expect(s.veil()).toBe(0); expect(s.onFail).toHaveBeenCalledWith('load', 'dawn');
+});
+test('un errore durante il disegno non ferma la pagina', async () => {
+  const s = setup({ update: () => { throw new Error('x'); } }); s.stage.frame(0); await settle();
+  expect(() => { s.stage.frame(16); s.stage.frame(32); }).not.toThrow(); expect(s.back()).toContain('dawn.webp');
+});
+test('se la scheda grafica si blocca restano immagine e testo', async () => {
+  const s = setup(); s.stage.frame(0); await settle(); s.stage.frame(16);
+  s.canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true })); s.stage.frame(32); await settle(); s.to(row('bosco').top + 900); s.stage.frame(3000); s.stage.frame(3200);
+  expect(s.onFail).toHaveBeenCalledWith('lost', undefined); expect(s.back()).toContain('forest.webp'); expect(s.alive.size).toBe(0);
+  s.canvas.dispatchEvent(new Event('webglcontextrestored')); s.stage.frame(3400); await settle(); s.stage.frame(3600);
+  expect(s.canvas.style.visibility).toBe('visible');
+});
+test('con "riduci movimento" la scena resta ferma dentro la tappa', async () => {
+  const seen = []; vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true, addEventListener() {}, removeEventListener() {} });
+  const s = setup({ update: (f) => seen.push([f.p, f.time]) }); s.stage.frame(0); await settle();
+  for (let k = 1; k < 9; k++) { s.to(k * 90); s.stage.frame(k * 100); }
+  expect(new Set(seen.map(String))).toEqual(new Set(['0.5,0'])); vi.restoreAllMocks();
+});
+test('chiudendo si libera tutto', async () => { const s = setup(); s.stage.frame(0); await settle(); s.stage.dispose(); expect(s.alive.size).toBe(0); expect(s.renderer.dispose).toHaveBeenCalled(); });
+test('se il computer è bloccato a 30 fotogrammi (risparmio energetico) la nitidezza resta alta', () => {
+  const q = createQuality(1.5); for (let i = 0; i < 1500; i++) q.frame(33.3);
+  expect(q.dpr).toBe(1.5);
+  for (let i = 0; i < 900; i++) q.frame(33.3);
+  expect(q.dpr).toBe(1.5);
+});
+test('se abbassare la nitidezza serve davvero, resta bassa', () => {
+  const q = createQuality(2); for (let i = 0; i < 1500; i++) q.frame(q.dpr > 1 ? 33.3 : 16.6);
+  expect(q.dpr).toBeLessThanOrEqual(1.1);
+});
