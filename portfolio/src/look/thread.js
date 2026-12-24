@@ -17,7 +17,7 @@ export function createThread({ route, near, airGLSL, uniforms, size = PLANE_SIZE
     fragmentShader: `varying vec2 k; varying vec3 w; varying float z; uniform vec3 base; uniform float twist; ${LIGHT_GLSL} ${NOISE_GLSL} ${FILM_GLSL} ${LIFT_GLSL} ${finishGLSL(airGLSL)}
       void main(){ float x=(k.y-.5)*2., nx=clamp(x,-.98,.98), nz=sqrt(1.-nx*nx), a=smoothstep(1.,.70,abs(x)); if(a<.06) discard;
         float s=abs(fract(k.x*twist+asin(nx)*.62)-.5)*2., fine=fwidth(k.x*twist), ply=mix(mix(.55,1.1,smoothstep(0.,.6,s)),.88,smoothstep(.2,.7,fine));
-        vec3 amb=lift(mix(uShade,uHaze,.65)*1.5+.10,.42); vec3 c=base*(amb*(.55+.6*nz)+uSun*(.55*nz+.9*x*x))*1.55*ply; gl_FragColor=vec4(finish(c,w,z),a); }`,
+        vec3 amb=lift(mix(uShade,uHaze,.65)*1.5+.10,.95); vec3 c=base*(amb*(.55+.6*nz)+uSun*(.55*nz+.9*x*x))*.5*ply; gl_FragColor=vec4(finish(c,w,z),a); }`,
   }));
   object.frustumCulled = false;
 

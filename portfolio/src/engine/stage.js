@@ -5,7 +5,7 @@ import { locate, measureLayout, nearScene } from './director';
 import { createQuality, dprCap } from './quality';
 
 const css = (c) => `#${c.getHexString()}`;
-const webgl = (canvas) => new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+const webgl = (canvas) => new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
 
 // Un solo canvas dietro ai testi. root contiene [data-back] (immagine ferma o cielo), canvas, [data-veil].
 // scenes = { nome: { still, open: () => import(...) } }; ogni scena segue il contratto create(ctx).
@@ -15,9 +15,14 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   const pointer = new THREE.Vector2(), aim = new THREE.Vector2();
   const renderer = makeRenderer(canvas), small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const cast = createCast({ scenes, ctx: { renderer, small, reduced: calm.matches, base: import.meta.env.BASE_URL } });
-  let width = 1, height = 1, layout = null, stale = true, lost = false, cover = 1, last = 0, raf = 0, shown = '', drawn = '', ratio = 0;
+  let width = 1, height = 1, layout = null, stale = true, lost = false, cover = 1, last = 0, raf = 0, shown = '', drawn = '', ratio = 0, flow = 0;
   const failed = new Set();
-  const quality = createQuality(2);
+  const quality = createQuality(2), stills = new Map();
+  const stillReady = (url) => {
+    if (!url) return false;
+    if (!stills.has(url)) { const i = new Image(); i.src = url; stills.set(url, i); }
+    const i = stills.get(url); return i.complete && i.naturalWidth > 0;
+  };
 
   function fit() {
     width = canvas.clientWidth || window.innerWidth; height = canvas.clientHeight || window.innerHeight;
@@ -39,7 +44,9 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
       if (e.fitted !== width + height) { e.fitted = width + height; e.scene.resize(width, height); drawn = ''; }
       pointer.lerp(aim, 1 - Math.exp(-dt * 4));
       const s = layout.stages.find((x) => x.id === at.stage), dpr = Math.min(quality.dpr, e.scene.maxDpr ?? 9);
-      const p = reduced ? (s.span[0] + s.span[1]) / 2 : at.sceneP, key = `${at.scene} ${p} ${dpr}`;
+      // lo scorrimento a scatti della rotella diventa un movimento continuo, uguale per ogni scena
+      flow = shown !== at.scene || cover === 1 ? at.sceneP : flow + (at.sceneP - flow) * (1 - Math.exp(-dt * 4.5));
+      const p = reduced ? (s.span[0] + s.span[1]) / 2 : flow, key = `${at.scene} ${p} ${dpr}`;
       if (!reduced || drawn !== key) {               // con "riduci movimento" si disegna solo quando cambia tappa
         try {
           if (ratio !== dpr) { ratio = dpr; renderer.setPixelRatio(dpr); renderer.setSize(width, height, false); }
@@ -48,6 +55,10 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
         } catch (error) { e.error = error; cast.fail(at.scene); ready = false; }
       }
     }
+    // Dopo qualche secondo senza disegnare il browser impiega circa un secondo a riaccendere la scheda grafica,
+    // e lo scroll si blocca: dove non c'è scena si fa un disegno vuoto a ogni fotogramma
+    // (ogni 250 ms non basta, provato). Quando tutte le tappe avranno la loro scena non servirà quasi mai.
+    if (!ready && !lost) renderer.clear();
     if (e?.state === 'failed' && !failed.has(at.scene)) { failed.add(at.scene); if (e.error) console.warn(`Scena ${at.scene} non disponibile`, e.error); onFail('load', at.scene); }
 
     // cover: velo dell'attesa. Pieno subito se la scena non c'è, poi si scioglie in mezzo secondo.
@@ -56,13 +67,16 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
     if (settled) shown = at.scene;
     if (ready && cover === 0 && !reduced) quality.frame(ms); else quality.pause();
 
-    const still = scenes[at.scene]?.still, sky = `linear-gradient(${css(day.haze)}, ${css(day.veil)} 62%, ${css(day.shade)})`;
+    const pick = scenes[at.scene]?.still, still = pick?.wide ? pick[width < height ? 'tall' : 'wide'] : pick, sky = `linear-gradient(${css(day.haze)}, ${css(day.veil)} 62%, ${css(day.shade)})`;
     set(canvas, 'visibility', ready ? 'visible' : 'hidden');
-    if (!ready) set(back, 'backgroundImage', still ? `url("${still}"), ${sky}` : sky);
-    set(veil, 'backgroundColor', css(day.veil)); set(veil, 'opacity', String(+Math.max(at.veil, cover).toFixed(3)));
+    // con l'immagine ferma già arrivata l'attesa non si vede: il 3D le compare sopra piano
+    const poster = stillReady(still);
+    if (!ready || cover > 0) set(back, 'backgroundImage', still ? `url("${still}"), ${sky}` : sky);
+    set(canvas, 'opacity', String(+(poster ? 1 - cover : 1).toFixed(3)));
+    set(veil, 'backgroundColor', css(day.veil)); set(veil, 'opacity', String(+Math.max(at.veil, poster ? 0 : cover).toFixed(3)));
     root.style.setProperty('--shade', css(day.shade));
     fadeTexts(layout);
-    root.toggleAttribute('data-full', full.has(at.stage));
+    root.toggleAttribute('data-full', full.has(at.stage)); root.toggleAttribute('data-wide', wide.has(at.stage));
   }
 
   // I testi entrano ed escono con lo scorrimento, così due tappe non si sovrappongono mai.
@@ -79,10 +93,10 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   const start = () => { cancelAnimationFrame(raf); last = 0; if (!manual && !document.hidden) raf = requestAnimationFrame(loop); };
   // un testo più alto dello schermo si ferma solo quando se ne vede la fine
   // e se il testo riempie lo schermo (telefono) l'ombra diventa uniforme
-  const full = new Set();
+  const full = new Set(), wide = new Set(bodies.filter((b) => b.querySelector('.steps, .tech, .projects, .certs')).map((b) => b.parentElement.id));
   const refresh = () => {
     stale = true; full.clear();
-    bodies.forEach((b) => { b.style.setProperty('--tall', `${b.offsetHeight}px`); if (b.firstElementChild && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
+    bodies.forEach((b) => { b.style.setProperty('--tall', `${b.offsetHeight}px`); if (wide.has(b.parentElement.id) && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
   };
   const events = new AbortController(), on = (target, type, fn, o = {}) => target.addEventListener(type, fn, { signal: events.signal, ...o });
   on(window, 'resize', refresh);

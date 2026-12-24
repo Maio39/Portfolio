@@ -1,5 +1,6 @@
 // Prove nel browser vero, senza finestra e senza dipendenze.
 // shoot({ url, width, height, dpr, reducedMotion, lang, steps }) => risultati dei passi 'eval'
+// free: senza limite di fotogrammi, per misurare quanto margine resta
 // passi: { scroll: 0..1 } | { wait: ms } | { shot: 'file.jpg' } | { eval: 'js' } | { pointer: [x, y] } | { click: 'css' } | { key: 'Escape' } | { goto: url } | { size: [w, h] }
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,9 +10,9 @@ import { dirname, join } from 'node:path';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function shoot({ url, width = 1440, height = 810, dpr = 1, reducedMotion = false, lang = 'it-IT', steps = [] }) {
+export async function shoot({ url, width = 1440, height = 810, dpr = 1, reducedMotion = false, lang = 'it-IT', free = false, steps = [] }) {
   const profile = mkdtempSync(join(tmpdir(), 'shoot-'));
-  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--use-angle=metal', '--enable-gpu', '--no-first-run', `--lang=${lang}`, `--window-size=${width},${height}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--use-angle=metal', '--enable-gpu', '--no-first-run', ...(free ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []), `--lang=${lang}`, `--window-size=${width},${height}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const closed = new Promise((r) => chrome.once('exit', r));
   try {
     const port = await new Promise((ok, no) => {
@@ -51,7 +52,7 @@ export async function shoot({ url, width = 1440, height = 810, dpr = 1, reducedM
         for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: p[0], y: p[1], button: 'left', clickCount: 1 });
       }
       if ('key' in s) for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: s.key, code: s.key, windowsVirtualKeyCode: { Escape: 27, Tab: 9, Enter: 13 }[s.key] });
-      if ('shot' in s) { const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 88 }); mkdirSync(dirname(s.shot), { recursive: true }); writeFileSync(s.shot, Buffer.from(r.result.data, 'base64')); }
+      if ('shot' in s) { const r = await send('Page.captureScreenshot', s.shot.endsWith('.png') ? { format: 'png' } : { format: 'jpeg', quality: 88 }); mkdirSync(dirname(s.shot), { recursive: true }); writeFileSync(s.shot, Buffer.from(r.result.data, 'base64')); }
     }
     ws.close();
     return Object.assign(out, { errors });

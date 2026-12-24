@@ -2,8 +2,8 @@ import * as THREE from 'three';
 
 const { clamp } = THREE.MathUtils;
 
-// Una sola legge: chi si allontana rimpicciolisce più in fretta della sola prospettiva.
-export const scaleAt = (distance, near) => clamp(Math.sqrt(near / distance), 0.2, 1.15);
+// Una sola legge, quella approvata con l’alba: chi si allontana rimpicciolisce più in fretta della sola prospettiva.
+export const scaleAt = (distance, near) => clamp((near / distance) ** 0.85, 0.2, 1.2);
 // Mezzo spessore minimo perché il filo non si spezzi sullo schermo (0,6 pixel).
 export const minWidth = (distance, fov, height) => (0.6 * distance * 2 * Math.tan((fov * Math.PI) / 360)) / height;
 

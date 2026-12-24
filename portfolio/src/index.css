@@ -104,10 +104,15 @@ p { margin: 0; max-width: 58ch; text-wrap: pretty; }
 .backdrop [data-back] { background-size: cover; background-position: center; }
 .backdrop.flat [data-back] { background-image: linear-gradient(#4a2c12, #2b2233); }
 /* ombra che tiene leggibili i testi, col colore delle ombre della scena */
-.scrim { background: linear-gradient(to top, color-mix(in srgb, var(--shade, #2b2233) 55%, #000) 5%, transparent 95%), linear-gradient(to right, color-mix(in srgb, var(--shade, #2b2233) 55%, #000), transparent 78%); opacity: .74; }
+.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); background: linear-gradient(to top right, color-mix(in srgb, var(--deep) 94%, transparent), color-mix(in srgb, var(--deep) 72%, transparent) 30%, transparent 64%); }
+.scrim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--deep) 5%, transparent 95%), linear-gradient(to right, var(--deep), transparent 78%); opacity: 0; transition: opacity .3s; }
+.backdrop[data-wide] .scrim::after { opacity: .8; }
 @media (max-width: 859px) {
-  .scrim::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); opacity: 0; transition: opacity .3s; }
-  .backdrop[data-full] .scrim::before { opacity: .9; }
+  /* sul telefono i testi brevi stanno in alto, così filo e aereo restano liberi */
+  .scrim { background: linear-gradient(to bottom, color-mix(in srgb, var(--deep) 92%, transparent), color-mix(in srgb, var(--deep) 76%, transparent) 40%, transparent 68%); }
+  .live .chapter-body:not(:has(.steps, .tech, .projects, .certs)) { align-content: start !important; }
+  .scrim::before { content: ""; position: absolute; inset: 0; background: var(--deep); opacity: 0; transition: opacity .3s; }
+  .backdrop[data-full] .scrim::before { opacity: .67; }
 }
 .journey.live { position: relative; z-index: 1; background: none; }
 .live .chapter { display: block; padding: 0; min-height: calc(var(--length) * 100svh); }

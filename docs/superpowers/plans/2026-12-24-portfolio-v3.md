@@ -155,7 +155,7 @@ Valori iniziali, modificabili solo in questi file:
 |---|---|---|---|---|---|---|---|---|
 | velo | `#EDB370` | `#BFD0DC` | `#E9CF9C` | `#DDE3E0` | `#EBD9B5` | `#EDB878` | `#D9905F` | `#1B2233` |
 
-Filo `#B3120E`; carta `#F4EFE2`; bordi scuri da `.62` a `1`; grana `.015`; spessore minimo del filo `0.6 px`. Legge di distanza unica: `clamp((near/d)^0.5, 0.2, 1.15)`, in aggiunta alla prospettiva reale.
+Filo `#B3120E`; carta `#F4EFE2`; bordi scuri da `.62` a `1`; grana `.015`; spessore minimo del filo `0.6 px`. Legge di distanza unica: `clamp((near/d)^0.85, 0.2, 1.2)` (quella approvata con l'alba), in aggiunta alla prospettiva reale.
 
 - [x] **Step 1: Test**
 
@@ -177,7 +177,8 @@ test('le scene non hanno colori o regole proprie', () => sceneSources().forEach(
 - `locate(scrollY, layout): {stage, local, scene, sceneP, next, veil}`; `veil` sale a 1 al cambio di scena e resta 0 tra tappe della stessa scena
 - Contratto di scena: `create(ctx): {load(), resize(w,h), update({p, dt, time, pointer, reduced, day}), render(renderer), dispose()}` con `ctx = {renderer, small, reduced, base}`
 - `load()` si risolve solo quando la scena è pronta da disegnare: deve finire con `await renderer.compileAsync(scene, camera)`, altrimenti lo scroll scatta. Facoltativo: `maxDpr`
-- Le scene si registrano in `src/scenes.js`: `{ nome: { still, open: () => import(...) } }`; `still` sta qui così è disponibile anche se il file della scena non arriva
+- Facoltativo: `sleep()` al posto di `dispose()` quando si esce dalla scena: libera solo il pesante, così al ritorno non si ricompila nulla
+- Le scene si registrano in `src/scenes.js`: `{ nome: { still: { wide, tall }, open: () => import(...) } }`; `still` sta qui così è disponibile anche se il file della scena non arriva
 - `nextDpr({fps, dpr, cap}): number`: scende sotto 57 fps, minimo 0.85, risale sopra 58.5
 - `createStage(root, {scenes, stages, onFail})`
 
@@ -198,10 +199,10 @@ Regola per ogni scena: portare la bozza nel contratto della Task 6, togliendo co
 
 **Interfaces:** Produces `create` secondo il contratto; il nome del file immagine cambia con `ctx.small`
 
-- [ ] **Step 1:** Test: con `small` si carica solo la versione 2K; peso totale computer sotto 2 MB, telefono sotto 0,9 MB.
-- [ ] **Step 2:** Portare `bozze-v3/sorgenti/alba/main.js`; mantenere l'ordine foto, filo, aereo, pini davanti.
-- [ ] **Step 3:** Controllo di scena. L'aereo finale è largo meno del 40% di quello iniziale.
-- [ ] **Step 4:** Commit `feat: add dawn scene`.
+- [x] **Step 1:** Test: con `small` si carica solo la versione 2K; peso totale computer sotto 2 MB, telefono sotto 0,9 MB.
+- [x] **Step 2:** Portare `bozze-v3/sorgenti/alba/main.js`; mantenere l'ordine foto, filo, aereo, pini davanti.
+- [x] **Step 3:** Controllo di scena. L'aereo finale è largo meno del 40% di quello iniziale.
+- [x] **Step 4:** Commit `feat: add dawn scene`.
 
 ### Task 8: Bosco, da rifare
 

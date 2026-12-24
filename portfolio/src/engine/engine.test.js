@@ -68,7 +68,7 @@ test('la qualità non fa avanti e indietro', () => {
 const setup = (over) => {
   document.body.innerHTML = `<div id="r"><div data-back></div><canvas></canvas><div data-veil></div></div><main>${list.map((s) => `<section id="${s.id}"><div class="chapter-body"></div></section>`).join('')}</main>`;
   const s = stock(over), root = document.getElementById('r'), canvas = root.querySelector('canvas'), onFail = vi.fn(), draws = [];
-  const renderer = { setPixelRatio() {}, setSize() {}, dispose: vi.fn() }; let y = 0;
+  const renderer = { clear: vi.fn(), setPixelRatio() {}, setSize() {}, dispose: vi.fn() }; let y = 0;
   const stage = createStage(root, { scenes: s.scenes, stages: list, onFail, makeRenderer: () => renderer, measure: () => L, scrollY: () => y, manual: true });
   return { ...s, root, canvas, onFail, stage, renderer, draws, to: (v) => { y = v; }, veil: () => +root.querySelector('[data-veil]').style.opacity, back: () => root.querySelector('[data-back]').style.backgroundImage };
 };
@@ -108,4 +108,28 @@ test('se il computer è bloccato a 30 fotogrammi (risparmio energetico) la nitid
 test('se abbassare la nitidezza serve davvero, resta bassa', () => {
   const q = createQuality(2); for (let i = 0; i < 1500; i++) q.frame(q.dpr > 1 ? 33.3 : 16.6);
   expect(q.dpr).toBeLessThanOrEqual(1.1);
+});
+test('la rotella a scatti diventa un movimento continuo', async () => {
+  const seen = [], s = setup({ update: (f) => seen.push(f.p) }); s.stage.frame(0); await settle(); for (let t = 16; t < 1500; t += 16) s.stage.frame(t);
+  s.to(1200); const target = locate(1200, L).sceneP; seen.length = 0; for (let t = 1500; t < 5000; t += 16) s.stage.frame(t);
+  expect(seen[0]).toBeLessThan(target * 0.2); expect(seen.every((p, i) => !i || p >= seen[i - 1])).toBe(true); expect(seen.at(-1)).toBeCloseTo(target, 3);
+});
+test('mentre la scena si carica si vede già la sua immagine ferma, poi il 3D la sostituisce piano', async () => {
+  vi.stubGlobal('Image', class { set src(u) { this.url = u; this.complete = true; this.naturalWidth = 9; } });
+  const s = setup(); s.stage.frame(0); s.stage.frame(16); expect(s.back()).toContain('dawn.webp'); expect(s.veil()).toBe(0);
+  await settle(); s.stage.frame(32); expect(+s.canvas.style.opacity).toBeLessThan(0.2); for (let t = 48; t < 1000; t += 16) s.stage.frame(t);
+  expect(+s.canvas.style.opacity).toBe(1); vi.unstubAllGlobals();
+});
+test('una scena che sa riposare si crea una volta sola e al ritorno ricarica solo il pesante', async () => {
+  const log = [], sleepy = { open: async () => ({ create: () => { log.push('crea'); return { load: async () => log.push('carica'), resize() {}, sleep: () => log.push('riposa'), dispose: () => log.push('libera') }; } }) };
+  const s = stock(), cast = createCast({ scenes: { ...s.scenes, dawn: sleepy }, ctx: {} });
+  for (const [n, t] of [['dawn', 0], ['ridge', 1000], ['ridge', 1200], ['dawn', 2000], ['dawn', 2200]]) { cast.want(n, null, t); await settle(); }
+  expect(log).toEqual(['crea', 'carica', 'riposa', 'carica']); expect(cast.get('dawn').state).toBe('ready');
+  cast.clear(); expect(log.at(-1)).toBe('libera'); expect(log.filter((x) => x === 'libera')).toHaveLength(1);
+});
+test('dove non c’è una scena la scheda grafica resta sveglia, e con la scena non si disegna altro', async () => {
+  const s = setup({ broken: 'dawn' }); s.stage.frame(0); await settle(); for (let t = 16; t < 2016; t += 16) s.stage.frame(t);
+  expect(s.renderer.clear.mock.calls.length).toBeGreaterThan(100);
+  const ok = setup(); ok.stage.frame(0); await settle(); ok.stage.frame(16); ok.renderer.clear.mockClear(); for (let t = 32; t < 500; t += 16) ok.stage.frame(t);
+  expect(ok.renderer.clear).not.toHaveBeenCalled();
 });

@@ -11,7 +11,7 @@ const HOURS = {
   salita:      { veil: '#EBD9B5', haze: '#D0BD98', sun: '#FFE4B8', shade: '#4A4436', sunElevation: 40,  exposure: 1.05 },
   progetti:    { veil: '#EDB878', haze: '#DB9F62', sun: '#FFBE73', shade: '#3E2E2A', sunElevation: 16,  exposure: 1.0 },
   meditazione: { veil: '#D9905F', haze: '#C97F58', sun: '#FF9A52', shade: '#2C2230', sunElevation: 3,   exposure: 0.95 },
-  contatti:    { veil: '#1B2233', haze: '#27314A', sun: '#8FA3D9', shade: '#11131D', sunElevation: -14, exposure: 0.8 },
+  contatti:    { veil: '#1B2233', haze: '#27314A', sun: '#5E70A8', shade: '#11131D', sunElevation: -14, exposure: 0.8 },
 };
 const COLORS = ['veil', 'haze', 'sun', 'shade'], NUMBERS = ['sunElevation', 'exposure'];
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
