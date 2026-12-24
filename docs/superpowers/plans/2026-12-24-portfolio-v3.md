@@ -69,13 +69,13 @@
 
 **Interfaces:** Produces `npm test`; `shoot({url, width, height, dpr, reducedMotion, steps}) => Promise<Array>` con passi `scroll`, `wait`, `shot`, `eval`, `pointer`, ricavato da `bozze-v3/sorgenti/bosco/cdp.mjs`
 
-- [ ] **Step 1:** `git switch -c v3.0 v1.3`; aggiungere al primo commit `docs/superpowers/`. Non includere `.DS_Store`.
-- [ ] **Step 2:** Eliminare da `src/` tutti i componenti e le sezioni attuali e da `public/` modelli, texture, video e immagini. Tenere: `lolloaperipizzaProject.png`, `casadelpaneProject.png`, `CyberOpsAssoc.png`, `badgeCCNA.png`, `badgeTag.png`, `105197358.jpeg`. La `v1.3` conserva tutto il resto.
-- [ ] **Step 3:** Rimuovere da `package.json`: `@gsap/react`, `gsap`, `@react-three/fiber`, `@react-three/drei`, `@react-three/eslint-plugin`, `react-globe.gl`, `leva`, `maath`, `react-responsive`, `responsive`. Aggiungere i pacchetti dei Global Constraints e lo script `"test": "vitest run"`.
-- [ ] **Step 4:** Togliere `dist/` dal controllo di versione (`git rm -r --cached dist`, riga `dist` in `.gitignore`): `gh-pages` lo pubblica comunque.
-- [ ] **Step 5:** In `index.html`: titolo "Marco Maier, sviluppatore full-stack", descrizione, `lang="it"`, icona con percorso relativo alla base.
-- [ ] **Step 6:** `npm run build && npm test -- --passWithNoTests`. Atteso: entrambi senza errori con una `App` che mostra solo il nome.
-- [ ] **Step 7:** Commit `chore: start v3 from a clean base`.
+- [x] **Step 1:** `git switch -c v3.0 v1.3`; aggiungere al primo commit `docs/superpowers/`. Non includere `.DS_Store`.
+- [x] **Step 2:** Eliminare da `src/` tutti i componenti e le sezioni attuali e da `public/` modelli, texture, video e immagini. Tenere: `lolloaperipizzaProject.png`, `casadelpaneProject.png`, `CyberOpsAssoc.png`, `badgeCCNA.png`, `badgeTag.png`, `105197358.jpeg`. La `v1.3` conserva tutto il resto.
+- [x] **Step 3:** Rimuovere da `package.json`: `@gsap/react`, `gsap`, `@react-three/fiber`, `@react-three/drei`, `@react-three/eslint-plugin`, `react-globe.gl`, `leva`, `maath`, `react-responsive`, `responsive`. Aggiungere i pacchetti dei Global Constraints e lo script `"test": "vitest run"`.
+- [x] **Step 4:** Togliere `dist/` dal controllo di versione (`git rm -r --cached dist`, riga `dist` in `.gitignore`): `gh-pages` lo pubblica comunque.
+- [x] **Step 5:** In `index.html`: titolo "Marco Maier, sviluppatore full-stack", descrizione, `lang="it"`, icona con percorso relativo alla base.
+- [x] **Step 6:** `npm run build && npm test -- --passWithNoTests`. Atteso: entrambi senza errori con una `App` che mostra solo il nome.
+- [x] **Step 7:** Commit `chore: start v3 from a clean base`.
 
 ### Task 2: Contenuti e lingue
 
@@ -97,7 +97,7 @@
 | meditazione | lake | 5 | .4-.8 | |
 | contatti | lake | 4 | .8-1 | contatti |
 
-- [ ] **Step 1: Test**
+- [x] **Step 1: Test**
 
 ```js
 test('it ed en hanno le stesse chiavi', () => expect(keys(it)).toEqual(keys(en)))
@@ -109,10 +109,10 @@ test('niente residui', () => expect(JSON.stringify([it, en, facts])).not.toMatch
 test('i contatti mancanti non generano pulsanti', () => expect(activeLinks({ email: null, linkedin: null, github: 'x' })).toEqual([['github', 'x']]))
 ```
 
-- [ ] **Step 2:** `npm test` fallisce perché i moduli non esistono.
-- [ ] **Step 3:** Scrivere i due moduli, compresa `activeLinks(links): Array<[string,string]>`, e i testi copiati dalla sezione 3 della spec. Completare in inglese le parti che la spec abbrevia. Link delle certificazioni: i tre `href` di `src/constants/index.js` nella `v1.3`. `trips`, `sports`, `email`, `linkedin` partono vuoti.
-- [ ] **Step 4:** `i18n.js`: togliere `lng: 'it'`; `supportedLngs: ['it','en']`, `fallbackLng: 'en'`, `load: 'languageOnly'`, rilevamento `['localStorage','navigator']`; aggiornare `document.documentElement.lang` a ogni cambio.
-- [ ] **Step 5:** `npm test` passa. Commit `feat: add real content in two languages`.
+- [x] **Step 2:** `npm test` fallisce perché i moduli non esistono.
+- [x] **Step 3:** Scrivere i due moduli, compresa `activeLinks(links): Array<[string,string]>`, e i testi copiati dalla sezione 3 della spec. Completare in inglese le parti che la spec abbrevia. Link delle certificazioni: i tre `href` di `src/constants/index.js` nella `v1.3`. `trips`, `sports`, `email`, `linkedin` partono vuoti.
+- [x] **Step 4:** `i18n.js`: togliere `lng: 'it'`; `supportedLngs: ['it','en']`, `fallbackLng: 'en'`, `load: 'languageOnly'`, rilevamento `['localStorage','navigator']`; aggiornare `document.documentElement.lang` a ogni cambio.
+- [x] **Step 5:** `npm test` passa. Commit `feat: add real content in two languages`.
 
 ### Task 3: Pagina leggibile e versione "In breve"
 
@@ -120,10 +120,10 @@ test('i contatti mancanti non generano pulsanti', () => expect(activeLinks({ ema
 
 **Interfaces:** Consumes `visibleStages`, `facts`, `activeLinks`. Produces `mode: 'journey' | 'brief'` in `App`; `<Chapter stage>` = `<section id={stage.id}>` alta `length*100svh` in `journey`, naturale in `brief`; indirizzo `?breve` per la versione breve
 
-- [ ] **Step 1: Test**: in `brief` compaiono i tre titoli "Cloudhero", "Lollo Aperipizza", "CyberOps Associate"; un solo `h1`; Lollo ha un link a `https://lolloaperipizza.it`; "Attività chiusa" è presente senza link; nessun `canvas` in `brief`; meditazione esclusa da `brief`; nell'alba "Vai al sodo" apre `brief` e "Inizia il viaggio" scorre alla tappa seguente.
-- [ ] **Step 2:** Verificare che fallisca, poi scrivere i componenti. Le due modalità usano gli **stessi** componenti in `chapters/`.
-- [ ] **Step 3:** Stile dalle bozze (`bozze-v3/sorgenti/*/template.html`): Hanken Grotesk locale, testo `#fffdf3`, blocco in basso a sinistra su computer e in alto su telefono, passaggi con sola opacità e spostamento.
-- [ ] **Step 4:** `npm test` passa. `shoot` a 1440x810 e 390x844: nessuno scorrimento orizzontale. Commit `feat: add readable page and brief version`.
+- [x] **Step 1: Test**: in `brief` compaiono i tre titoli "Cloudhero", "Lollo Aperipizza", "CyberOps Associate"; un solo `h1`; Lollo ha un link a `https://lolloaperipizza.it`; "Attività chiusa" è presente senza link; nessun `canvas` in `brief`; meditazione esclusa da `brief`; nell'alba "Vai al sodo" apre `brief` e "Inizia il viaggio" scorre alla tappa seguente.
+- [x] **Step 2:** Verificare che fallisca, poi scrivere i componenti. Le due modalità usano gli **stessi** componenti in `chapters/`.
+- [x] **Step 3:** Stile dalle bozze (`bozze-v3/sorgenti/*/template.html`): Hanken Grotesk locale, testo `#fffdf3`, blocco in basso a sinistra su computer e in alto su telefono, passaggi con sola opacità e spostamento.
+- [x] **Step 4:** `npm test` passa. `shoot` a 1440x810 e 390x844: nessuno scorrimento orizzontale. Commit `feat: add readable page and brief version`.
 
 ### Task 4: Menu, filo laterale, indirizzi e lingua
 
@@ -131,10 +131,10 @@ test('i contatti mancanti non generano pulsanti', () => expect(activeLinks({ ema
 
 **Interfaces:** Produces `goTo(id, {smooth})`, `currentStage(): string`; evento `stagechange`
 
-- [ ] **Step 1: Test**: le voci sono Chi sono, Esperienza, Progetti, Contatti, IT/EN, In breve; un clic su Progetti porta l'indirizzo a `#progetti`; il tasto Indietro ripristina la tappa precedente; il cambio lingua a metà pagina mantiene `currentStage()`; il menu del telefono si chiude con Esc e restituisce il fuoco al pulsante; il filo laterale ha un pulsante con nome per ogni tappa visibile.
-- [ ] **Step 2:** Verificare che fallisca, poi implementare. Scorrendo si usa `replaceState`, dal menu `pushState`. Salti oltre due tappe: senza animazione, coperti dal velo.
-- [ ] **Step 3:** Prova nel browser: aprire direttamente `#progetti` mostra il titolo dei progetti entro 1 secondo, con italiano e inglese.
-- [ ] **Step 4:** Commit `feat: add navigation and deep links`. **Fermarsi: ok di Marco sulla fase A.**
+- [x] **Step 1: Test**: le voci sono Chi sono, Esperienza, Progetti, Contatti, IT/EN, In breve; un clic su Progetti porta l'indirizzo a `#progetti`; il tasto Indietro ripristina la tappa precedente; il cambio lingua a metà pagina mantiene `currentStage()`; il menu del telefono si chiude con Esc e restituisce il fuoco al pulsante; il filo laterale ha un pulsante con nome per ogni tappa visibile.
+- [x] **Step 2:** Verificare che fallisca, poi implementare. Scorrendo si usa `replaceState`, dal menu `pushState`. Salti oltre due tappe: senza animazione, coperti dal velo.
+- [x] **Step 3:** Prova nel browser: aprire direttamente `#progetti` mostra il titolo dei progetti entro 1 secondo, con italiano e inglese.
+- [x] **Step 4:** Commit `feat: add navigation and deep links`. **Fermarsi: ok di Marco sulla fase A.**
 
 ## Fase B: linguaggio visivo
 
