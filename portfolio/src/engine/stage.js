@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { dayAt } from '../look/day';
 import { breath } from './breath';
+import { focus } from './focus';
 import { createCast } from './cast';
 import { locate, measureLayout, nearScene } from './director';
 import { createQuality, dprCap } from './quality';
@@ -49,7 +50,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
       const s = layout.stages.find((x) => x.id === at.stage), dpr = Math.min(quality.dpr * (e.scene.detail ?? 1), e.scene.maxDpr ?? 9);
       // lo scorrimento a scatti della rotella diventa un movimento continuo, uguale per ogni scena
       flow = shown !== at.scene || cover === 1 ? at.sceneP : flow + (at.sceneP - flow) * (1 - Math.exp(-dt * 4.5));
-      const p = reduced ? (s.span[0] + s.span[1]) / 2 : flow, key = `${at.scene} ${p} ${dpr} ${breath.value}`;
+      const p = reduced ? (s.span[0] + s.span[1]) / 2 : flow, key = `${at.scene} ${p} ${dpr} ${breath.value} ${focus.value}`;
       if (!reduced || drawn !== key || e.scene.busy) {   // con "riduci movimento" si disegna solo quando cambia tappa (o finché la scena non è nitida)
         try {
           if (ratio !== dpr) { ratio = dpr; renderer.setPixelRatio(dpr); renderer.setSize(width, height, false); }
@@ -79,7 +80,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
     set(veil, 'backgroundColor', css(day.veil)); set(veil, 'opacity', String(+Math.max(at.veil, poster ? 0 : cover).toFixed(3)));
     const shade = css(day.shade); if (shade !== tint) { tint = shade; root.style.setProperty('--shade', shade); bar?.style.setProperty('--shade', shade); }   // anche il menu prende l'ombra dell'ora
     fadeTexts(layout);
-    root.toggleAttribute('data-full', full.has(at.stage)); root.toggleAttribute('data-wide', wide.has(at.stage)); root.toggleAttribute('data-high', high.has(at.stage));
+    root.toggleAttribute('data-full', full.has(at.stage)); root.toggleAttribute('data-wide', wide.has(at.stage)); root.toggleAttribute('data-high', high.has(at.stage)); root.toggleAttribute('data-side', side.has(at.stage));
   }
 
   // I testi entrano ed escono con lo scorrimento, così due tappe non si sovrappongono mai.
@@ -96,7 +97,8 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   const start = () => { cancelAnimationFrame(raf); last = 0; if (!manual && !document.hidden) raf = requestAnimationFrame(loop); };
   // un testo più alto dello schermo si ferma solo quando se ne vede la fine
   // e se il testo riempie lo schermo (telefono) l'ombra diventa uniforme
-  const full = new Set(), wide = new Set(bodies.filter((b) => b.querySelector('.steps, .tech, .projects, .certs')).map((b) => b.parentElement.id));
+  const full = new Set(), wide = new Set(bodies.filter((b) => b.querySelector('.steps, .tech, .certs')).map((b) => b.parentElement.id));
+  const side = new Set(bodies.filter((b) => b.querySelector('.projects')).map((b) => b.parentElement.id));   // testi di lato, stampe appese accanto
   const high = new Set(bodies.filter((b) => b.querySelector('.touch')).map((b) => b.parentElement.id));
   const refresh = () => {
     stale = true; full.clear();

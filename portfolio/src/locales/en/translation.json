@@ -19,7 +19,7 @@
   },
   "usedIn": { "title": "Where I used it", "cloudhero": "Cloudhero", "microsoft": "Microsoft Cloud Developer Academy", "lollo": "Lollo Aperipizza", "casadelpane": "Casa del Pane", "interfaces": "Web interfaces" },
   "projects": {
-    "visit": "Visit the website", "newTab": "opens in a new tab", "closed": "Business closed", "shot": "Screenshot of the {{name}} website",
+    "closer": "Look closer", "visit": "Visit the website", "newTab": "opens in a new tab", "closed": "Business closed", "shot": "Screenshot of the {{name}} website",
     "lollo": { "text": "Website for a venue in Cerro Maggiore: aperipizza, cocktails and event nights. Menu, location and contacts close at hand, designed for phones first." },
     "casadelpane": { "text": "Showcase website for Michela and Antonella’s bakery: artistic bread, pastries, coffee and catering." }
   },

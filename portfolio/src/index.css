@@ -71,7 +71,7 @@ p { margin: 0; max-width: 58ch; text-wrap: pretty; }
 /* sui cieli chiari la sfumatura dietro al menu scende più in basso; nel bosco, il più chiaro, è piena */
 .bar:not(.on-paper, .open)::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -70%; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--deep) 85%, transparent), color-mix(in srgb, var(--deep) 65%, transparent) 42%, transparent); opacity: 0; transition: opacity .5s; }
 @media (min-width: 860px) { html:has(.backdrop) .bar:not(.on-paper, .open)::before { opacity: .55; } }
-html:has(.backdrop[data-high]) .bar:not(.on-paper, .open)::before { opacity: 1; }
+html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::before { opacity: 1; }
 .bar.on-paper { background: var(--paper); color: var(--ink); }
 .bar a, .bar button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-weight: 600; cursor: pointer; }
 .bar .name { margin-right: auto; font-size: 1.15rem; letter-spacing: -.02em; justify-content: flex-start; }
@@ -110,9 +110,11 @@ html:has(.backdrop[data-high]) .bar:not(.on-paper, .open)::before { opacity: 1; 
 /* ombra che tiene leggibili i testi, col colore delle ombre della scena */
 /* --low: testo in basso; --high: testo in alto (bruno caldo: il viola della sera sul cielo dorato farebbe una macchia grigia), quando la parte bella è in basso (il lago) */
 @property --low { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --beside { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --high { syntax: "<number>"; inherits: true; initial-value: 0; }
-.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); transition: --low .5s, --high .5s; background: linear-gradient(to top right, color-mix(in srgb, var(--deep) calc(94% * var(--low)), transparent), color-mix(in srgb, var(--deep) calc(72% * var(--low)), transparent) 30%, transparent 64%), radial-gradient(ellipse 46% 66% at 0 0, color-mix(in srgb, #21130b calc(92% * var(--high)), transparent) 0%, color-mix(in srgb, #21130b calc(86% * var(--high)), transparent) 40%, color-mix(in srgb, #21130b calc(70% * var(--high)), transparent) 60%, color-mix(in srgb, #21130b calc(46% * var(--high)), transparent) 76%, color-mix(in srgb, #21130b calc(20% * var(--high)), transparent) 90%, color-mix(in srgb, #21130b calc(5% * var(--high)), transparent) 102%, transparent 112%); }
+.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); transition: --low .5s, --high .5s, --beside .5s; background: linear-gradient(to right, color-mix(in srgb, #21130b calc(90% * var(--beside)), transparent), color-mix(in srgb, #21130b calc(82% * var(--beside)), transparent) 24%, color-mix(in srgb, #21130b calc(52% * var(--beside)), transparent) 36%, color-mix(in srgb, #21130b calc(16% * var(--beside)), transparent) 46%, transparent 56%), linear-gradient(to top right, color-mix(in srgb, var(--deep) calc(94% * var(--low)), transparent), color-mix(in srgb, var(--deep) calc(72% * var(--low)), transparent) 30%, transparent 64%), radial-gradient(ellipse 46% 66% at 0 0, color-mix(in srgb, #21130b calc(92% * var(--high)), transparent) 0%, color-mix(in srgb, #21130b calc(86% * var(--high)), transparent) 40%, color-mix(in srgb, #21130b calc(70% * var(--high)), transparent) 60%, color-mix(in srgb, #21130b calc(46% * var(--high)), transparent) 76%, color-mix(in srgb, #21130b calc(20% * var(--high)), transparent) 90%, color-mix(in srgb, #21130b calc(5% * var(--high)), transparent) 102%, transparent 112%); }
 .backdrop[data-high] .scrim { --low: 0; --high: 1; }
+.backdrop[data-side] .scrim { --low: 0; --beside: 1; }
 .scrim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--deep) 5%, transparent 95%), linear-gradient(to right, var(--deep), transparent 78%); opacity: 0; transition: opacity .3s; }
 .backdrop[data-wide] .scrim::after { opacity: .8; }
 @media (max-width: 859px) {
@@ -130,6 +132,26 @@ html:has(.backdrop[data-high]) .bar:not(.on-paper, .open)::before { opacity: 1; 
 .live .chapter-body { grid-template-columns: minmax(0, 1fr); position: sticky; top: min(0px, calc(100svh - var(--tall, 0px))); min-height: 100svh; max-width: none; box-sizing: border-box; align-content: end; padding: calc(var(--bar) + 40px) var(--side) clamp(56px, 10vh, 110px); }
 .live .chapter-body:has(.touch) { align-content: start; } .live .chapter-body:has(.touch) > p { max-width: 26ch; }
 .live .chapter-body > .steps, .live .chapter-body > .tech, .live .chapter-body > .projects, .live .chapter-body > .certs { max-width: 1240px; }
+
+/* progetti: testi di lato, stampe del lago accanto; sul telefono la stampa sta in mezzo e si legge un progetto per volta */
+.closer { display: none; }
+.live .projects img { display: none; }
+.live .chapter-body:has(.projects) { align-content: center; }
+.live .projects { grid-template-columns: minmax(0, 1fr); gap: 30px; max-width: min(36vw, 480px) !important; margin-top: 8px; }
+.live .projects article { gap: 8px; }
+.live .projects .actions { margin-top: 6px; }
+.live .closer { display: inline-flex; cursor: pointer; }
+.closer[aria-pressed="true"] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+@media (max-width: 859px) {
+  .live .chapter-body:has(.projects) { align-content: space-between !important; }
+  .live .chapter-body:has(.projects) > p { display: none; }
+  .live .projects { max-width: none !important; }
+  .backdrop[data-side] .scrim { background: linear-gradient(to bottom, color-mix(in srgb, #21130b 86%, transparent), color-mix(in srgb, #21130b 50%, transparent) 15%, transparent 24%, transparent 46%, color-mix(in srgb, #21130b 82%, transparent) 60%, #21130bf0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .live .projects article { grid-area: 1 / 1; align-self: end; opacity: 0; pointer-events: none; transition: opacity .3s; }
+    .live .projects article[data-turn], .live .projects article:focus-within { opacity: 1; pointer-events: auto; }
+  }
+}
 
 /* nel bosco il sole arriva fin dietro alle parole: un'ombra morbida, che entra ed esce con loro */
 @media (min-width: 860px) { .live #bosco .chapter-body::before { content: ""; position: absolute; z-index: -1; left: -60px; top: -40px; width: calc(var(--side) + 860px); height: 700px; pointer-events: none; background: radial-gradient(ellipse 100% 74% at 0 26%, #1a1006a0, #1a100699 42%, #1a10068c 60%, #1a100652 77%, #1a10061a 90%, transparent); mask-image: linear-gradient(transparent, #000 130px); } }

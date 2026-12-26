@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { focus } from '../engine/focus';
 import { createLight, setLight } from '../look/day';
 import { DONE_GLSL, FILM_GLSL, LIGHT_GLSL, NOISE_GLSL } from '../look/film';
 import { createRoute } from '../look/flight';
@@ -7,6 +8,7 @@ import { createRidges } from '../look/ridges';
 import { SKY_GLSL, createSky } from '../look/sky';
 import { bakeStone, createStones, rock, shore, stoneColor, stoneMaterial, stoneUniforms } from '../look/stone';
 import { createThread } from '../look/thread';
+import { ISLETS, createPrints } from './lake/prints';
 
 // Il lago: pietre in equilibrio, montagne nella foschia, acqua che riflette tutto.
 // 0-.4 luce dorata (progetti), .4-.8 tramonto (meditazione), .8-1 notte (contatti).
@@ -19,6 +21,7 @@ const STONES = [
   pile(-0.05, 0, [0.43, 0.20, 0.37], 0.4, 0.07, '#94897b', 1.0, 0.25), pile(0.04, 0.01, [0.335, 0.125, 0.28], 2.1, -0.06, '#4c4a4b', 1.6, 0.15), pile(-0.015, 0, [0.19, 0.145, 0.165], 0.9, 0.10, '#a39888', 0.9, 0.2),
   lone(1.15, -3.3, [0.5, 0.17, 0.36], 0.9, 0.03, '#5d5a56', 0.6, 0.3, 0.01), lone(-2.6, -4.6, [0.66, 0.24, 0.46], 0.7, 0.03, '#66615a', 0.7, 0.3, 0.03), lone(2.42, -1.55, [0.48, 0.24, 0.40], 2.2, -0.05, '#5a5450', 0.8, 0.3, 0.02),
   lone(2.28, -0.42, [0.27, 0.15, 0.22], 0.6, 0.06, '#8b8072', 1.0, 0.2, 0), lone(-1.75, -5.3, [0.34, 0.15, 0.28], 1.6, 0, '#4f4e4f', 0.6, 0.2, 0), lone(3.9, -5, [0.95, 0.40, 0.7], 0.4, 0.04, '#625c56', 0.7, 0.35, 0.05), lone(-0.18, -1.75, [0.27, 0.12, 0.22], 2.6, 0.03, '#7a7065', 0.9, 0.2, -0.01),
+  ...ISLETS,
 ];
 const PEBBLES = ['#5b5955', '#7d7468', '#46474a', '#94897b', '#75604f', '#565b5d', '#a39a8c'];
 // dalla riva lontana, attorno alle pietre, fino all'acqua
@@ -42,7 +45,16 @@ const WATER = `varying vec3 w; uniform sampler2D refl; uniform vec3 uEye; unifor
 
 const pause = () => new Promise((r) => { setTimeout(r); });
 
-export function create({ renderer, small, reduced: still = false }) {
+// I progetti (0-.4): prima Lollo, poi Casa del Pane, infine si scivola verso le pietre. SWAP è il passaggio dall'una all'altra.
+const SWAP = [0.165, 0.235], LEAVE = [0.325, 0.43];
+const VIEWS = {
+  wide: [{ ahead: 4.2, x: 0.27, y: 0.22, turn: 0.1, pitch: -0.04 }, { ahead: 3.8, x: 0.3, y: 0.22, turn: 0.4, pitch: -0.04 }], tall: [{ ahead: 4.15, x: 0, y: 0.3, turn: 0.75, pitch: -0.06 }, { ahead: 4.15, x: 0, y: 0.3, turn: 0.8, pitch: -0.06 }],
+  wideNear: { ahead: 2.75, x: 0.33, y: 0.08, turn: 0.95, pitch: -0.05 }, tallNear: { ahead: 3.42, x: 0, y: 0.3, turn: 1, pitch: -0.04 },
+};
+const pose = () => ({ at: new THREE.Vector3(), turn: new THREE.Euler(), yaw: 0, pitch: 0 });
+const blend = (a, b, k) => { a.at.lerp(b.at, k); a.yaw = lerp(a.yaw, b.yaw, k); a.pitch = lerp(a.pitch, b.pitch, k); return a; };
+
+export function create({ renderer, small, reduced: still = false, base = '/' }) {
   const light = createLight(), uni = { ...light, ...stoneUniforms(), refl: { value: null }, rings: { value: Array.from({ length: RINGS }, () => new THREE.Vector4(0, 0, -99, 0)) } };
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200); camera.rotation.order = 'YXZ';
   const trash = [], keep = (x) => { trash.push(x); return x; };
@@ -55,6 +67,7 @@ export function create({ renderer, small, reduced: still = false }) {
   const water = mesh(new THREE.PlaneGeometry(170, 70).rotateX(-Math.PI / 2).translate(0, 0, -29), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: uni, vertexShader: 'varying vec3 w; void main(){ w=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: WATER }), 4);
   const route = createRoute(ROUTE), look = { route, near: NEAR, airGLSL: AIR, uniforms: uni }, thread = keep(createThread(look)), plane = keep(createPlane(look));
   add(thread.object, 5); add(plane.object, 6);
+  const prints = keep(createPrints({ uniforms: uni, airGLSL: AIR, renderer, near: NEAR })); prints.objects.forEach((o) => add(o, o.isMesh ? 5 : 0));
   const wet = [water];                     // ciò che non si vede nel riflesso
 
   // ciottoli e fondale della riva, sempre uguali a ogni visita
@@ -72,27 +85,39 @@ export function create({ renderer, small, reduced: still = false }) {
   function bed() {
     const g = new THREE.PlaneGeometry(9, 9, 60, 60).rotateX(-Math.PI / 2), q = g.attributes.position;
     for (let i = 0; i < q.count; i++) q.setY(i, shore(q.getZ(i) - 0.6, q.getX(i)) - 0.012);
-    for (let i = 0; i < q.count; i++) { if (Math.abs(q.getX(i)) > 4.4) q.setX(i, Math.sign(q.getX(i)) * 90); if (q.getZ(i) < -4.4) q.setZ(i, -10); }
+    for (let i = 0; i < q.count; i++) { if (Math.abs(q.getX(i)) > 4.4) q.setX(i, Math.sign(q.getX(i)) * 90); if (q.getZ(i) < -4.4) q.setZ(i, -40); }
     g.translate(0, 0, -0.6); g.computeVertexNormals(); wet.push(mesh(g, stoneMaterial(uni, { color: '#4a443d', look: [0.8, 0.8, 50, 1] }), 1));
   }
 
+  const now = pose(), next = pose(), close = pose(); let nearer = 0, chosen = 0, hung = true, moved = 0;
   let gone = false, built = false, height = 1, turn = 0, landed = null, before = 0, let3 = true, lastMove = -9, warmed = 0;
   const ray = new THREE.Vector3(), eye = uni.uEye.value, seen = new THREE.Vector2(9, 9);
   const ring = (x, z, strength) => { if (!still) uni.rings.value[turn++ % RINGS].set(x, z, light.t.value, strength); };
   // dove si tocca l'acqua: [x, z, distanza], oppure null se si tocca il cielo
   const onWater = (x, y) => { ray.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize(); if (ray.y > -0.02) return null; const k = -camera.position.y / ray.y; return [camera.position.x + ray.x * k, camera.position.z + ray.z * k, k]; };
 
+  function lookAtPrints({ p, dt, life, pointer, time, reduced }) {
+    const shape = camera.aspect < 0.9 ? 'tall' : 'wide', go = ss(p, ...LEAVE), i = reduced ? 0 : ss(p, ...SWAP);
+    // chi scorre via lascia la stampa che stava guardando
+    if (focus.value === null) moved = p; else { chosen = focus.value; if (Math.abs(p - moved) > 0.03 || go > 0) focus.set(null); }
+    const want = focus.value === null ? 0 : 1; nearer = reduced ? want : nearer + (want - nearer) * (1 - Math.exp(-dt * 3.2));
+    blend(prints.view(0, VIEWS[shape][0], camera, now), prints.view(1, VIEWS[shape][1], camera, next), i); blend(now, prints.view(chosen, VIEWS[`${shape}Near`], camera, close), nearer);
+    now.at.x += life * (pointer.x * 0.1 + (0.5 - ss(p, 0, 0.17)) * 0.25); now.at.y += life * (pointer.y * 0.04 + Math.sin(time * 0.35) * 0.008);
+    next.at.copy(camera.position); next.yaw = 0; next.pitch = camera.rotation.x; const z = lerp(now.at.z, next.at.z, go ** 3); blend(now, next, go); now.at.z = z;   // di lato sull'acqua, poi indietro verso la riva
+    camera.position.copy(now.at); camera.rotation.set(now.pitch, now.yaw, 0);
+  }
+
   return {
-    scene, camera, plane, thread, uniforms: uni,
+    scene, camera, plane, thread, prints, uniforms: uni,
     maxDpr: 1.5,
     async load() {
       if (built) return;
-      const stone = keep(await bakeStone(renderer, small ? 1024 : 2048)); if (gone) { stone.dispose(); return; }
+      const images = prints.load(base), stone = keep(await bakeStone(renderer, small ? 1024 : 2048)); if (gone) { stone.dispose(); return; }
       uni.stone.value = stone.grain; uni.stoneN.value = stone.bump;
       // un pezzo alla volta, così intanto la pagina resta fluida
       for (const o of createStones({ defs: STONES, uniforms: uni })) { keep(o.geometry); keep(o.material); add(o, 0); await pause(); if (gone) { trash.splice(0).forEach((x) => x.dispose()); return; } }
       const n = small ? 320 : 380, detail = small ? 4 : 5; pebbles(rock(3.3, 0.4, 0.08, detail), n); await pause(); if (gone) return;
-      pebbles(rock(5.9, 0.6, 0.11, detail), n); bed(); built = true;
+      pebbles(rock(5.9, 0.6, 0.11, detail), n); bed(); await images; if (gone) return; built = true;
       // riflesso e schermo sono due destinazioni diverse: si preparano entrambe
       const screen = renderer.getRenderTarget(); renderer.setRenderTarget(mirror); const ready = renderer.compileAsync(scene, camera); renderer.setRenderTarget(screen);
       await Promise.all([ready, renderer.compileAsync(scene, camera)]);
@@ -108,14 +133,20 @@ export function create({ renderer, small, reduced: still = false }) {
       list.forEach((x) => { x.visible = true; }); warmed++;
       return false;
     },
-    tap(x, y) { const q = onWater(x, y); if (q && q[2] < 20) ring(q[0], q[1], 1); },
+    tap(x, y) {
+      const i = hung ? prints.hit(x, y, camera) : -1; if (i >= 0) { prints.push(i, -1.1); focus.set(focus.value === i ? null : i); return; }
+      if (focus.value !== null) { focus.set(null); return; }
+      const q = onWater(x, y); if (q && q[2] < 20) ring(q[0], q[1], 1);
+    },
     update({ p, dt, time, pointer, reduced, day, breath = 0 }) {
       const life = reduced ? 0 : 1, m = calm(p), k = ss(m, 0, 0.75), out = clamp(-m, 0, 1), port = 1 - ss(camera.aspect, 0.5, 1.3), b = breath * breath * (3 - 2 * breath);
       setLight(light, day); light.t.value = time; light.uBreath.value = b;
       light.uSunDir.value.set(lerp(-0.13, 0.05, port), Math.tan(THREE.MathUtils.degToRad(day.sunElevation)), -1).normalize();
       // telecamera: si avvicina piano alle pietre; tenendo il respiro si china appena
       camera.position.set(lerp(-0.05, 0.12, k) + port * 0.33 + life * pointer.x * 0.14, lerp(1, 0.86, k) + out * 0.22 + life * (pointer.y * 0.05 + Math.sin(time * 0.35) * 0.008 + b * 0.05), lerp(4.5, 3.75, k) + port * 1.55 + out * 0.7 - life * b * 0.16);
-      camera.rotation.set(lerp(-0.045, -0.075, k) + port * 0.125, 0, 0); camera.fov = lerp(38, 57, port); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); sky.update(camera);
+      camera.rotation.set(lerp(-0.045, -0.075, k) + port * 0.125, 0, 0); camera.fov = lerp(38, 57, port);
+      hung = p < LEAVE[1]; prints.show(hung); if (hung) lookAtPrints({ p, dt, life, pointer, time, reduced }); else if (focus.value !== null) focus.set(null);
+      camera.updateProjectionMatrix(); camera.updateMatrixWorld(); sky.update(camera); if (hung) prints.update({ time, dt, reduced, camera, height });
       // volo e atterraggio
       const rest = ss(m, 0.52, 0.62), f = { head: route.paced(FLIGHT(p)), time, dt, reduced, rest, camera, height }; thread.update(f); plane.update(f);
       if (rest > 0.95 && landed === false) ring(-0.46, -0.24, 1.2);
@@ -132,7 +163,7 @@ export function create({ renderer, small, reduced: still = false }) {
       wet.forEach((o) => { o.visible = true; }); light.mir.value = 1; eye.copy(camera.position); r.setRenderTarget(null); r.render(scene, camera);
     },
     // Le forme sono piccole e costose da rifare: uscendo si tengono. Sul telefono si libera solo lo specchio.
-    sleep() { if (small) mirror.setSize(2, 2); before = 0; },
+    sleep() { if (small) mirror.setSize(2, 2); before = 0; focus.set(null); },
     dispose() { gone = true; trash.splice(0).forEach((x) => x.dispose()); },
   };
 }

@@ -19,7 +19,7 @@
   },
   "usedIn": { "title": "Dove l’ho usato", "cloudhero": "Cloudhero", "microsoft": "Microsoft Cloud Developer Academy", "lollo": "Lollo Aperipizza", "casadelpane": "Casa del Pane", "interfaces": "Interfacce web" },
   "projects": {
-    "visit": "Visita il sito", "newTab": "si apre in una nuova scheda", "closed": "Attività chiusa", "shot": "Schermata del sito {{name}}",
+    "closer": "Guarda da vicino", "visit": "Visita il sito", "newTab": "si apre in una nuova scheda", "closed": "Attività chiusa", "shot": "Schermata del sito {{name}}",
     "lollo": { "text": "Sito per un locale di Cerro Maggiore: aperipizza, cocktail e serate evento. Menu, posizione e contatti a portata di mano, pensato prima di tutto per il telefono." },
     "casadelpane": { "text": "Sito vetrina per il panificio di Michela e Antonella: pane artistico, pasticceria, caffetteria e catering." }
   },

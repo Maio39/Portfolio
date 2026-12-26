@@ -246,10 +246,10 @@ La bozza `bosco-raggi` è bocciata da Marco (forzata, scollegata). Non si porta 
 
 **Files:** Modify `src/scenes/lake.js`, `src/ui/chapters/Projects.jsx`; Create `public/scenes/lake/{lollo,casadelpane}.webp`; Test `src/ui/Projects.test.jsx`
 
-- [ ] **Step 1:** Nuova schermata della pagina iniziale di `lolloaperipizza.it`, senza volti; entrambe in WebP larghe 1600 px, sotto 200 KB.
-- [ ] **Step 2:** Test: "Visita il sito" si apre in una nuova scheda con `rel="noopener"`; Casa del Pane senza link; i pulsanti sono HTML, raggiungibili da tastiera.
-- [ ] **Step 3:** Intervallo `0-.4`, luce dorata: due isolotti con le pietre comuni, stampe con la stessa carta dell'aereo appese al filo, che oscillano piano e si riflettono. Lollo in primo piano, Casa del Pane più lontano e più piccolo. Toccando una stampa la telecamera si avvicina.
-- [ ] **Step 4:** Controllo di scena e `npm run look`. Commit `feat: add projects on the lake`.
+- [x] **Step 1:** Nuova schermata della pagina iniziale di `lolloaperipizza.it`, senza volti; entrambe in WebP larghe 1600 px, sotto 200 KB.
+- [x] **Step 2:** Test: "Visita il sito" si apre in una nuova scheda con `rel="noopener"`; Casa del Pane senza link; i pulsanti sono HTML, raggiungibili da tastiera.
+- [x] **Step 3:** Intervallo `0-.4`, luce dorata: due isolotti con le pietre comuni, stampe con la stessa carta dell'aereo appese al filo, che oscillano piano e si riflettono. Lollo in primo piano, Casa del Pane più lontano e più piccolo. Toccando una stampa la telecamera si avvicina.
+- [x] **Step 4:** Controllo di scena e `npm run look`. Commit `feat: add projects on the lake`.
 
 ### Task 12: Notte, certificazioni e contatti
 
