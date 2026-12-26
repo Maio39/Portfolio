@@ -285,6 +285,8 @@ La bozza `bosco-raggi` è bocciata da Marco (forzata, scollegata). Non si porta 
 
 Si esegue solo con almeno tre viaggi in `facts.trips`; altrimenti si salta e la tappa resta nascosta.
 
+**Stato al 26 dicembre 2026:** saltato, `facts.trips` è vuoto. Si riprende dallo Step 1 quando Marco manda almeno tre viaggi.
+
 **Files:** Create `src/scenes/earth.js`, `src/ui/Postcard.jsx`, `public/scenes/earth/*`; Test `src/scenes/earth.test.js`
 
 **Interfaces:** `trips: Array<{id, lat, lon, year, place:{it,en}, note:{it,en}, photo?}>`; Produces `toSphere(lat, lon, r): Vector3`
