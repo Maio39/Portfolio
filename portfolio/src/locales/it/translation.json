@@ -12,6 +12,7 @@
   },
   "breath": { "hold": "Tieni premuto", "in": "Inspira", "full": "Lascia andare", "out": "Espira", "count_one": "{{count}} respiro", "count_other": "{{count}} respiri" },
   "path": {
+    "add": "Aggiungi un sasso", "full": "La pila è completa", "placed_one": "{{count}} sasso posato", "placed_other": "{{count}} sassi posati",
     "now": "oggi", "job": "Lavoro", "course": "Formazione",
     "cloudhero": { "role": "Sviluppatore full-stack", "text": "Sviluppo da zero progetti su misura per i clienti. Seguo l’avvio, analizzo i dati per scegliere la struttura giusta e lavoro con team diversi. C#, JavaScript, SQL, NoSQL, Docker, Kubernetes." },
     "microsoft": { "role": "Sviluppo cloud", "text": "ASP.NET, C#, SQL Server, SQLite, Cosmos DB, Azure e pubblicazione di web app nel cloud." },

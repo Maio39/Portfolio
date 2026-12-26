@@ -267,9 +267,9 @@ La bozza `bosco-raggi` è bocciata da Marco (forzata, scollegata). Non si porta 
 
 **Interfaces:** Consumes `createStones`, `RIDGES_GLSL`. Produces `cairnProgress(i): number`, il punto di scroll in cui la pila `i` è a fuoco
 
-- [ ] **Step 1: Test**: tre pile in ordine 2023, 2022, 2021; il testo `i` è visibile quando la sua pila è a fuoco; "Formazione" compare sui due corsi.
-- [ ] **Step 2:** Cresta 3D con lo stesso materiale delle pietre, mare di nebbia sotto e le montagne del lago all'orizzonte. Il filo gira attorno alle pile e sparisce dietro. Prima un'inquadratura ferma, che deve reggere accanto alla meditazione in `npm run look`; poi il movimento.
-- [ ] **Step 3:** Controllo di scena. Commit `feat: add ridge with experience`.
+- [x] **Step 1: Test**: tre pile in ordine 2023, 2022, 2021; il testo `i` è visibile quando la sua pila è a fuoco; "Formazione" compare sui due corsi.
+- [x] **Step 2:** Cresta 3D con lo stesso materiale delle pietre, mare di nebbia sotto e le montagne del lago all'orizzonte. Il filo gira attorno alle pile e sparisce dietro. Prima un'inquadratura ferma, che deve reggere accanto alla meditazione in `npm run look`; poi il movimento.
+- [x] **Step 3:** Controllo di scena. Commit `feat: add ridge with experience`.
 
 ### Task 14: Salita, sport e tecnologie
 

@@ -88,12 +88,12 @@ const rim = (o, up) => {
   return m;
 };
 
-// defs: [{ x, z, y, size: [x, y, z], turn, tilt, color, grain, flat, on }]; on: appoggiata sulla precedente.
+// defs: [{ detail?, x, z, y, size: [x, y, z], turn, tilt, color, grain, flat, on }]; on: appoggiata sulla precedente.
 // È un passo alla volta (generatore), così costruirle non blocca la pagina.
 export function* createStones({ defs, uniforms }) {
   const stones = [];
   for (const [i, d] of defs.entries()) {
-    const o = new THREE.Mesh(rock(i * 1.37 + 1.3, d.flat, 0.075, d.size[0] > 0.45 || d.on ? 26 : 14), stoneMaterial(uniforms, { color: d.color, look: [d.size[0] > 0.7 ? 0.55 : 0.85, d.grain, i, 1] }));
+    const o = new THREE.Mesh(rock(i * 1.37 + 1.3, d.flat, 0.075, d.detail ?? (d.size[0] > 0.45 || d.on ? 26 : 14)), stoneMaterial(uniforms, { color: d.color, look: [d.size[0] > 0.7 ? 0.55 : 0.85, d.grain, i, 1] }));
     o.frustumCulled = false; o.scale.set(...d.size); o.position.set(d.x, d.y ?? 0, d.z); o.rotation.set(d.tilt * 0.6, d.turn, d.tilt);
     if (d.on) { const under = rim(stones[i - 1], true); o.position.y += under - 0.014 - rim(o, false); }
     o.updateMatrixWorld();

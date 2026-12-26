@@ -112,7 +112,7 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
 @property --low { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --beside { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --high { syntax: "<number>"; inherits: true; initial-value: 0; }
-.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); transition: --low .5s, --high .5s, --beside .5s; background: linear-gradient(to right, color-mix(in srgb, var(--deep) calc(90% * var(--beside)), transparent), color-mix(in srgb, var(--deep) calc(82% * var(--beside)), transparent) 24%, color-mix(in srgb, var(--deep) calc(52% * var(--beside)), transparent) 36%, color-mix(in srgb, var(--deep) calc(16% * var(--beside)), transparent) 46%, transparent 56%), linear-gradient(to top right, color-mix(in srgb, var(--deep) calc(94% * var(--low)), transparent), color-mix(in srgb, var(--deep) calc(72% * var(--low)), transparent) 30%, transparent 64%), radial-gradient(ellipse 46% 66% at 0 0, color-mix(in srgb, #21130b calc(92% * var(--high)), transparent) 0%, color-mix(in srgb, #21130b calc(86% * var(--high)), transparent) 40%, color-mix(in srgb, #21130b calc(70% * var(--high)), transparent) 60%, color-mix(in srgb, #21130b calc(46% * var(--high)), transparent) 76%, color-mix(in srgb, #21130b calc(20% * var(--high)), transparent) 90%, color-mix(in srgb, #21130b calc(5% * var(--high)), transparent) 102%, transparent 112%); }
+.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); transition: --low .5s, --high .5s, --beside .5s; background: linear-gradient(to right, color-mix(in srgb, var(--deep) calc(90% * var(--beside)), transparent), color-mix(in srgb, var(--deep) calc(86% * var(--beside)), transparent) 14%, color-mix(in srgb, var(--deep) calc(77% * var(--beside)), transparent) 25%, color-mix(in srgb, var(--deep) calc(60% * var(--beside)), transparent) 34%, color-mix(in srgb, var(--deep) calc(36% * var(--beside)), transparent) 42%, color-mix(in srgb, var(--deep) calc(14% * var(--beside)), transparent) 50%, color-mix(in srgb, var(--deep) calc(4% * var(--beside)), transparent) 56%, transparent 62%), linear-gradient(to top right, color-mix(in srgb, var(--deep) calc(94% * var(--low)), transparent), color-mix(in srgb, var(--deep) calc(72% * var(--low)), transparent) 30%, transparent 64%), radial-gradient(ellipse 46% 66% at 0 0, color-mix(in srgb, #21130b calc(92% * var(--high)), transparent) 0%, color-mix(in srgb, #21130b calc(86% * var(--high)), transparent) 40%, color-mix(in srgb, #21130b calc(70% * var(--high)), transparent) 60%, color-mix(in srgb, #21130b calc(46% * var(--high)), transparent) 76%, color-mix(in srgb, #21130b calc(20% * var(--high)), transparent) 90%, color-mix(in srgb, #21130b calc(5% * var(--high)), transparent) 102%, transparent 112%); }
 .backdrop[data-high] .scrim { --low: 0; --high: 1; }
 .backdrop[data-side] .scrim { --low: 0; --beside: 1; }
 .scrim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--deep) 5%, transparent 95%), linear-gradient(to right, var(--deep), transparent 78%); opacity: 0; transition: opacity .3s; }
@@ -146,11 +146,27 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
   .live .chapter-body:has(.projects) { align-content: space-between !important; }
   .live .chapter-body:has(.projects) > p { display: none; }
   .live .projects { max-width: none !important; }
-  .backdrop[data-side] .scrim { background: linear-gradient(to bottom, color-mix(in srgb, var(--deep) 90%, transparent), color-mix(in srgb, var(--deep) 62%, transparent) 15%, transparent 24%, transparent 46%, color-mix(in srgb, var(--deep) 82%, transparent) 60%, color-mix(in srgb, var(--deep) 94%, transparent)); }
+  .backdrop[data-side] .scrim { background: linear-gradient(to bottom, color-mix(in srgb, var(--deep) 90%, transparent), color-mix(in srgb, var(--deep) 70%, transparent) 16%, transparent 26%, transparent 46%, color-mix(in srgb, var(--deep) 82%, transparent) 60%, color-mix(in srgb, var(--deep) 94%, transparent)); }
   @media (prefers-reduced-motion: no-preference) {
     .live .projects article { grid-area: 1 / 1; align-self: end; opacity: 0; pointer-events: none; transition: opacity .3s; }
     .live .projects article[data-turn], .live .projects article:focus-within { opacity: 1; pointer-events: auto; }
   }
+}
+
+/* cresta: una tappa del percorso per volta, quella della pila che si ha davanti */
+.add { display: none; }
+.live .chapter-body:has(.walk) { align-content: center; }
+.live .walk { grid-template-columns: minmax(0, 1fr); gap: 26px; max-width: min(36vw, 480px) !important; }
+.add .button { cursor: pointer; } .add .button[aria-disabled="true"] { opacity: .75; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .live .add { display: block; margin-top: 10px; }
+  .live .walk article { grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .live .walk article[data-turn], .live .walk article:focus-within { opacity: 1; pointer-events: auto; }
+  .live .walk:focus-within article:not(:focus-within) { opacity: 0; }
+}
+@media (max-width: 859px) {
+  .live .chapter-body:has(.walk) { align-content: space-between !important; padding-bottom: 28px; }
+  .live .walk { max-width: none !important; } .live .walk article { align-self: end; gap: 5px; } .live .walk article > p { line-height: 1.4; }
 }
 
 /* notte: come i progetti, ma accanto ci sono lanterna e passaporto */

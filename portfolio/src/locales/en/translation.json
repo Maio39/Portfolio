@@ -12,6 +12,7 @@
   },
   "breath": { "hold": "Press and hold", "in": "Breathe in", "full": "Let go", "out": "Breathe out", "count_one": "{{count}} breath", "count_other": "{{count}} breaths" },
   "path": {
+    "add": "Add a stone", "full": "The cairn is complete", "placed_one": "{{count}} stone placed", "placed_other": "{{count}} stones placed",
     "now": "today", "job": "Work", "course": "Training",
     "cloudhero": { "role": "Full-stack developer", "text": "I build custom client projects from scratch. I help start them, analyse the data to choose the right structure and work with different teams. C#, JavaScript, SQL, NoSQL, Docker, Kubernetes." },
     "microsoft": { "role": "Cloud development", "text": "ASP.NET, C#, SQL Server, SQLite, Cosmos DB, Azure and publishing web apps to the cloud." },

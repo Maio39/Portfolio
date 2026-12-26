@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { dayAt } from '../look/day';
 import { breath } from './breath';
+import { cairns } from './cairns';
 import { focus } from './focus';
 import { createCast } from './cast';
 import { locate, measureLayout, nearScene } from './director';
@@ -50,7 +51,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
       const s = layout.stages.find((x) => x.id === at.stage), dpr = Math.min(quality.dpr * (e.scene.detail ?? 1), e.scene.maxDpr ?? 9);
       // lo scorrimento a scatti della rotella diventa un movimento continuo, uguale per ogni scena
       flow = shown !== at.scene || cover === 1 ? at.sceneP : flow + (at.sceneP - flow) * (1 - Math.exp(-dt * 4.5));
-      const p = reduced ? (s.span[0] + s.span[1]) / 2 : flow, key = `${at.scene} ${p} ${dpr} ${breath.value} ${focus.value}`;
+      const p = reduced ? (s.span[0] + s.span[1]) / 2 : flow, key = `${at.scene} ${p} ${dpr} ${breath.value} ${focus.value} ${cairns.value}`;
       if (!reduced || drawn !== key || e.scene.busy) {   // con "riduci movimento" si disegna solo quando cambia tappa (o finché la scena non è nitida)
         try {
           if (ratio !== dpr) { ratio = dpr; renderer.setPixelRatio(dpr); renderer.setSize(width, height, false); }
@@ -97,12 +98,12 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   const start = () => { cancelAnimationFrame(raf); last = 0; if (!manual && !document.hidden) raf = requestAnimationFrame(loop); };
   // un testo più alto dello schermo si ferma solo quando se ne vede la fine
   // e se il testo riempie lo schermo (telefono) l'ombra diventa uniforme
-  const full = new Set(), wide = new Set(bodies.filter((b) => b.querySelector('.steps, .tech')).map((b) => b.parentElement.id));
-  const side = new Set(bodies.filter((b) => b.querySelector('.projects, .certs')).map((b) => b.parentElement.id));   // testi di lato, stampe o passaporto accanto
+  const full = new Set(), wide = new Set(bodies.filter((b) => b.querySelector('.steps:not(.walk), .tech')).map((b) => b.parentElement.id));
+  const side = new Set(bodies.filter((b) => b.querySelector('.projects, .certs, .walk')).map((b) => b.parentElement.id));   // testi di lato, stampe o passaporto accanto
   const high = new Set(bodies.filter((b) => b.querySelector('.touch')).map((b) => b.parentElement.id));
   const refresh = () => {
     stale = true; full.clear();
-    bodies.forEach((b) => { b.style.setProperty('--tall', `${b.offsetHeight}px`); if (wide.has(b.parentElement.id) && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
+    bodies.forEach((b) => { b.style.setProperty('--tall', `${b.offsetHeight}px`); if ((wide.has(b.parentElement.id) || (calm.matches && b.querySelector('.walk'))) && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
   };
   const events = new AbortController(), on = (target, type, fn, o = {}) => target.addEventListener(type, fn, { signal: events.signal, ...o });
   on(window, 'resize', refresh);
