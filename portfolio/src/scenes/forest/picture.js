@@ -56,12 +56,14 @@ export function createPicture({ scene, camera, sun, small, fog, light, ntex }) {
   },
   sunny = one3(),
   sunny0 = one3();
-  const bakeSteps = (r) => {
-  const l = { value: 0 }, side = small ? 4 : 6, a = full(`varying vec2 u; uniform sampler2D sm; uniform float l; float unpack(vec4 v){ return dot(v,vec4(255./256.*vec4(1.,1./256.,1./65536.,1./16777216.))); }
-  void main(){ float h=${((SPAN[1] - SPAN[0]) / BZ).toFixed(7)}, z=${SPAN[0].toFixed(6)}+h*(l+.5), s=0.; for(int j=0;j<${side};j++) for(int i=0;i<${side};i++) s+=clamp((unpack(texture2D(sm,u+((vec2(float(i),float(j))+.5)/${side}.-.5)*1.5/${BX}.))-z)/h+.5,0.,1.); gl_FragColor=vec4(s/${side * side}.); }`, { sm: { value: sun.shadow.map.texture }, l });
+  // i due calcoli della luce si scrivono subito, così si compilano insieme agli altri e non al momento di usarli
+  const l = { value: 0 }, shade = { value: null }, side = small ? 4 : 6, a = full(`varying vec2 u; uniform sampler2D sm; uniform float l; float unpack(vec4 v){ return dot(v,vec4(255./256.*vec4(1.,1./256.,1./65536.,1./16777216.))); }
+  void main(){ float h=${((SPAN[1] - SPAN[0]) / BZ).toFixed(7)}, z=${SPAN[0].toFixed(6)}+h*(l+.5), s=0.; for(int j=0;j<${side};j++) for(int i=0;i<${side};i++) s+=clamp((unpack(texture2D(sm,u+((vec2(float(i),float(j))+.5)/${side}.-.5)*1.5/${BX}.))-z)/h+.5,0.,1.); gl_FragColor=vec4(s/${side * side}.); }`, { sm: shade, l });
   const sx = (0.06 / SPAN[2]) * BX,
     sy = (0.06 / SPAN[3]) * BX,
     b = full(`uniform highp sampler3D v; uniform float l; void main(){ ivec2 p=ivec2(gl_FragCoord.xy); float s=0.,w=0.; for(int j=-3;j<=3;j++) for(int i=-3;i<=3;i++){ vec2 o=vec2(float(i),float(j)); float g=exp(-.5*(o.x*o.x/${(sx * sx).toFixed(4)}+o.y*o.y/${(sy * sy).toFixed(4)})); s+=g*texelFetch(v,ivec3(clamp(p+ivec2(i,j),ivec2(0),ivec2(${BX - 1})),int(l+.5)),0).r; w+=g; } gl_FragColor=vec4(s/w); }`, { v: { value: sunny0.texture }, l });
+  const bakeSteps = (r) => {
+  shade.value = sun.shadow.map.texture;
   const jobs = [[sunny0, a], [sunny, b]].flatMap(([t, q]) => Array.from({ length: BZ }, (_, i) => [t, q, i]));
   return Array.from({ length: Math.ceil(jobs.length / 16) }, (_, n) => () => jobs.slice(n * 16, n * 16 + 16).forEach(([t, q, i]) => { l.value = i; r.setRenderTarget(t, i); r.render(q, flatCam); }));
 };
@@ -110,7 +112,7 @@ export function createPicture({ scene, camera, sun, small, fog, light, ntex }) {
   was = new THREE.Vector3();
   let beat = 0;
   return {
-    target: rt, height: () => res.value.y, passes: () => passes.map((q) => [q, flatCam]), bakeSteps,
+    target: rt, height: () => res.value.y, passes: () => passes.map((q) => [q, flatCam, undefined, q === final ? null : rt]), bakeSteps,
     // il disegno del bosco a W x H, lo schermo a OW x OH
     resize(W, H, OW, OH) {
       rt.setSize(W, H); hist.forEach((x) => x.setSize(OW, OH)); glow.forEach((x) => x.setSize(Math.ceil(W / 8), Math.ceil(H / 8)));

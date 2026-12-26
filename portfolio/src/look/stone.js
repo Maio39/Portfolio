@@ -40,13 +40,16 @@ export const STONE_GLSL = ` vec3 rot(vec4 q,vec3 v){ return v+2.*cross(q.xyz,cro
 
 // Niente "discard" qui: impedirebbe alla scheda grafica di saltare le pietre coperte da altre.
 // La trama si calcola una volta sulla scheda grafica: nessun file da scaricare.
+const SLICES = 8, nextFrame = () => new Promise((r) => { const late = setTimeout(r, 60); requestAnimationFrame(() => { clearTimeout(late); setTimeout(r); }); });
 export async function bakeStone(renderer, size) {
   const target = () => new THREE.WebGLRenderTarget(size, size, { depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 4 });
   const grain = target(), bump = target(), eye = new THREE.Camera(), scene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scene.add(quad);
   for (const [fragmentShader, uniforms, to] of [[GRAIN, {}, grain], [BUMP(size), { a: { value: grain.texture } }, bump]]) {
     quad.material = new THREE.ShaderMaterial({ depthTest: false, uniforms, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader });
     const was = renderer.getRenderTarget(); renderer.setRenderTarget(to); const ready = renderer.compileAsync(scene, eye); renderer.setRenderTarget(was); await ready;
-    renderer.setRenderTarget(to); renderer.render(scene, eye); renderer.setRenderTarget(null); quad.material.dispose();
+    // a fette, una per fotogramma: tutta insieme terrebbe occupata la scheda grafica per un decimo di secondo
+    for (let i = 0, tall = size / SLICES; i < SLICES; i++) { to.scissor.set(0, i * tall, size, tall); to.scissorTest = true; renderer.setRenderTarget(to); renderer.render(scene, eye); renderer.setRenderTarget(null); await nextFrame(); }
+    to.scissorTest = false; quad.material.dispose();
   }
   quad.geometry.dispose();
   return { grain: grain.texture, bump: bump.texture, dispose() { grain.dispose(); bump.dispose(); } };

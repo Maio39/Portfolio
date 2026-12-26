@@ -26,7 +26,7 @@ export function yOf({ stage, local }, layout) {
 }
 
 // Quale altra scena tenere pronta. null = tenere quella che c'è già.
-export const nearScene = ({ local, prev, next }) => (local > 0.35 ? next : local < 0.25 ? prev : null);
+export const nearScene = ({ local, prev, next }) => (local > (prev ? 0.35 : 0.1) ? next : local < 0.25 ? prev : null);
 
 export function measureLayout(stages) {
   return { vh: window.innerHeight, stages: stages.flatMap((s) => {

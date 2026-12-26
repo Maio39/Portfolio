@@ -52,7 +52,7 @@ const NO_LETTERS = '* { -webkit-text-fill-color: transparent !important; transit
 
 async function visit({ url, base, stages, scenes, device, dir, inject, only }) {
   const file = (n) => join(dir, `${device.name}-${n}.png`), evals = [], steps = [], ask = (name, js) => { evals.push(name); steps.push({ eval: js }); };
-  steps.push({ cdp: ['Page.addScriptToEvaluateOnNewDocument', { source: CLOCK }] }, { goto: url }, { wait: 1500 }); ask('stages', HELPERS(base));
+  steps.push({ cdp: ['Page.addScriptToEvaluateOnNewDocument', { source: CLOCK }] }, { goto: `${url}?controlla` }, { wait: 1500 }); ask('stages', HELPERS(base));
   if (inject) ask('inject', inject);
   const mine = stages.filter((s) => !only || only.includes(s.id));
   for (const s of mine) for (const [k, [, local]] of MOMENTS.entries()) {

@@ -8,7 +8,8 @@ import { locate, measureLayout, nearScene } from './director';
 import { createQuality, dprCap } from './quality';
 
 const css = (c) => `#${c.getHexString()}`;
-const webgl = (canvas) => new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
+// Chiedere alla scheda grafica se un programma ha errori ferma la pagina anche 100 ms: si fa solo nelle prove, con ?controlla
+const webgl = (canvas) => { const r = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' }); r.debug.checkShaderErrors = new URLSearchParams(window.location.search).has('controlla'); return r; };
 
 // Un solo canvas dietro ai testi. root contiene [data-back] (immagine ferma o cielo), canvas, [data-veil].
 // scenes = { nome: { still, open: () => import(...) } }; ogni scena segue il contratto create(ctx).
@@ -102,8 +103,9 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   const high = new Set(bodies.filter((b) => b.querySelector('.touch')).map((b) => b.parentElement.id));
   const refresh = () => {
     stale = true; full.clear();
+    const big = parseFloat(getComputedStyle(document.documentElement).fontSize) > 21;   // testo ingrandito da chi legge: copre più immagine
     // wide: elenco a tutta larghezza; side: testi di lato, con stampe, pile o passaporto accanto
-    bodies.forEach((b) => { mark(wide, b.querySelector('.steps:not(.walk), .tech'), b); mark(side, b.querySelector('.projects, .certs, .walk'), b); b.style.setProperty('--tall', `${b.offsetHeight}px`); if ((wide.has(b.parentElement.id) || (calm.matches && b.querySelector('.walk'))) && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
+    bodies.forEach((b) => { mark(wide, b.querySelector('.steps:not(.walk), .tech'), b); mark(side, b.querySelector('.projects, .certs, .walk'), b); b.style.setProperty('--tall', `${b.offsetHeight}px`); if ((big && (side.has(b.parentElement.id) || b.querySelector('.gear'))) || (wide.has(b.parentElement.id) || (calm.matches && b.querySelector('.walk'))) && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
   };
   const events = new AbortController(), on = (target, type, fn, o = {}) => target.addEventListener(type, fn, { signal: events.signal, ...o });
   on(window, 'resize', refresh);

@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import { base, path } from './place';
 const { clamp, lerp, smoothstep: ss } = THREE.MathUtils, W = 2048;
 
-export function createBodies(META, buffer, images) {
+export async function createBodies(META, buffer, images, pause) {
   const out = {};
   for (const [name, m] of Object.entries(META)) {
+    await pause();
     const { n, K, F, L } = m, g = new THREE.BufferGeometry(), at = (T, o, k) => new T(buffer, o, k), mean = at(Uint16Array, m.mean, n * 3), P = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i++) P[i] = (m.lo[i % 3] + (mean[i] / 65535) * m.r) * L;
     g.setAttribute('position', new THREE.BufferAttribute(P, 3));

@@ -116,7 +116,7 @@ export function create({ renderer, small, reduced: calm = false, base }) {
         ...SKINS.map(async (k) => { skins[k] = hold(await texture(`${at}${k}.avif`, { srgb: true, repeat: false, small })); }),
       ]);
       await pause();
-      const bodies = createBodies(small ? BEASTS_SMALL : BEASTS_LARGE, herd, skins); Object.values(bodies).forEach((b) => maps.push(b.modes)); await pause();
+      const bodies = await createBodies(small ? BEASTS_SMALL : BEASTS_LARGE, herd, skins, pause); Object.values(bodies).forEach((b) => maps.push(b.modes)); await pause();
       const [mudH, litter, barkH, pineH] = heights, mat = createMat({ fog, flyer, ntex }), flock = flockMat(mat, bodies.sparrow); maps.push(flock.userData.beats);
       const grown = await growWoods({ scene, small, mat, maps: X, heights: { mudH, litter, barkH, pineH }, models: createModels(small ? MODELS_SMALL : MODELS_LARGE, models), beasts: shade, pause, camera });
       birds = createBirds({ geometry: bodies.sparrow.g, material: flock, trees: grown.trees, max: small ? 9 : 16, calm });
@@ -127,11 +127,12 @@ export function create({ renderer, small, reduced: calm = false, base }) {
       scene.updateMatrixWorld(true); await pause();
       // un materiale per volta: compilarli tutti insieme fermerebbe la pagina
       const one = new Map(); scene.traverse((o) => { if (o.isMesh) one.set(`${o.material.uuid} ${o.isInstancedMesh}`, o); });
-      for (const [what, view, stage] of [...[...one.values()].map((o) => [o, camera, scene]), ...picture.passes()]) {
-        withShadows(() => { renderer.setRenderTarget(picture.target); renderer.compile(what, view, stage); });
+      for (const [what, view, stage, to = picture.target] of [...[...one.values()].map((o) => [o, camera, scene]), ...picture.passes()]) {
+        withShadows(() => { renderer.setRenderTarget(to); renderer.compile(what, view, stage); });
         await pause();
       }
       await withShadows(() => { renderer.setRenderTarget(picture.target); return renderer.compileAsync(scene, camera); });
+      for (const [q, view, , to] of picture.passes()) await withShadows(() => { renderer.setRenderTarget(to); return renderer.compileAsync(q, view); });
       if (gone) throw new Error('bosco chiuso durante il caricamento'); woods = grown;
     },
     resize(w, h) {
@@ -141,7 +142,7 @@ export function create({ renderer, small, reduced: calm = false, base }) {
     // hurry: chi guarda sta aspettando proprio questa scena, quindi si procede più in fretta
     warm(r, hurry) {
       work ??= prepare(r);
-      const end = performance.now() + (hurry ? 50 : 0);
+      const end = performance.now() + (hurry ? 24 : 0);
       return withShadows(() => { let done; do done = work.next().done; while (!done && performance.now() < end); return done; });
     },
     // un clic o un tocco fermo alza una folata: foglie in aria, uccelli in fuga

@@ -53,7 +53,7 @@ export function create({ renderer, small, reduced: still = false }) {
       { n: small ? 260 : 700, detail: small ? 2 : 3, far: 0, size: () => 0.05 + 0.1 * rnd() ** 2, from: 0.25, to: 3.8, sink: 0.25, loose: true }, { n: small ? 1300 : 3800, detail: 1, size: () => 0.010 + 0.035 * rnd() ** 2, from: 0.02, to: 2.8, sink: 0.25, loose: true, reach: 10 },
     ];
     for (const [q, l] of lists.entries()) {
-      const make = (detail) => Array.from({ length: small ? 3 : 5 }, (_, k) => keep(boulder(q * 7 + k + 1, detail, { flat: q === 1 ? 1.25 : 0.95 }))), kinds = make(l.detail), plain = l.reach ? null : make(l.far), groups = new Map();
+      const make = async (detail) => { const all = []; for (let k = 0; k < (small ? 3 : 5); k++) { all.push(keep(boulder(q * 7 + k + 1, detail, { flat: q === 1 ? 1.25 : 0.95 }))); await pause(); } return all; }, kinds = await make(l.detail), plain = l.reach ? null : await make(l.far), groups = new Map();
       for (let i = 0, c = 0; i < l.n * 8 && c < l.n; i++) {
         if (i % 40 === 0) await pause();
         const d = -4 + (l.loose ? 66 * rnd() ** 1.6 : 72 * rnd()), s = l.size(), x = crest(d) + (rnd() < 0.5 ? -1 : 1) * lerp(l.from, l.to, rnd() ** 1.4); if (!(l.loose ? CAIRNS.every((p) => Math.hypot(p.x - x, p.d - d) > 0.42) && GEAR.every((p) => Math.hypot(p.x - x, p.d - d) > 0.4) : clear(x, d, s))) continue;
@@ -93,14 +93,14 @@ export function create({ renderer, small, reduced: still = false }) {
       if (built) return;
       const stone = keep(await bakeStone(renderer, small ? 1024 : 2048)); if (gone) { stone.dispose(); return; }
       uni.stone.value = stone.grain; uni.stoneN.value = stone.bump; const packed = keep(await packStone(renderer, stone, small ? 1024 : 2048)); rough.stone.value = packed.texture;
-      const land = new THREE.Mesh(keep(await terrain({ small, pause })), keep(cliffMaterial(rough, { near: !small }))); add(land, 2); shadow.add(land);
+      const cliff = keep(cliffMaterial(rough, { near: !small })); for (const g of await terrain({ small, pause })) { const land = new THREE.Mesh(keep(g), cliff); add(land, 2); shadow.add(land); }
       await boulders();
       for (const i of [0, 1, 2]) {
         const own = { ...uni, ...stoneUniforms(), stone: uni.stone, stoneN: uni.stoneN, uEye: uni.uEye };
         const stack = []; for (const o of createStones({ defs: pile(i), uniforms: own })) { o.material.uniforms.k.value.w = 0; keep(o.geometry); keep(o.material); add(o, 0); stack.push(o); shadow.add(o); await pause(); }
         const heap = keep(createPebbles({ stones: stack, uniforms: own, seed: i + 3 })); heap.objects.forEach((o) => add(o, 0)); heaps.push(heap); stack.forEach((object) => strips.push({ object, band: bandOf(CAIRNS[i].d + 1) }));
       }
-      const signs = keep(createMarkers({ uniforms: uni })); signs.objects.forEach((o, i) => { add(o, 0); shadow.add(o); strips.push({ object: o, band: bandOf(GEAR[i].d), reach: 26 }); }); await pause();
+      const signs = keep(await createMarkers({ uniforms: uni, pause })); signs.objects.forEach((o, i) => { add(o, 0); shadow.add(o); strips.push({ object: o, band: bandOf(GEAR[i].d), reach: 26 }); }); await pause();
       const grass = keep(await createGrass({ uniforms: uni, small, pause })); grass.bands.forEach((b) => { add(b.object, 3); strips.push(b); }); await pause();
       const sea = keep(createSea({ uniforms: uni, small })); add(sea.object, 3);
       await pause(); await shadow.ready(renderer); await pause(); await renderer.compileAsync(scene, camera); markers = signs; off = trail.onPick((i) => signs.knock(i, now)); built = true;

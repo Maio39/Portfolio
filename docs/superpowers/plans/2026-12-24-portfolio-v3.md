@@ -302,11 +302,13 @@ Si esegue solo con almeno tre viaggi in `facts.trips`; altrimenti si salta e la 
 
 **Files:** Create `scripts/budget.mjs`; Modify ciò che le prove segnalano
 
-- [ ] **Step 1:** `npm run budget` misura i file scaricati davvero con `shoot`, per prima schermata e viaggio intero, e fallisce oltre i limiti dei Global Constraints.
+- [x] **Step 1:** `npm run budget` misura i file scaricati davvero con `shoot`, per prima schermata e viaggio intero, e fallisce oltre i limiti dei Global Constraints.
 - [ ] **Step 2:** Giro completo da sola tastiera e con VoiceOver; "riduci movimento"; zoom testo 200%; schermo 320 px.
-- [ ] **Step 3:** Safari e Firefox: ogni tappa, compresi bosco e respiro. Anteprima dell'immagine di condivisione e della descrizione nelle due lingue.
+- [x] **Step 3:** Safari e Firefox: ogni tappa, compresi bosco e respiro. Anteprima dell'immagine di condivisione e della descrizione nelle due lingue.
 - [ ] **Step 4:** Prova sul telefono di Marco in rete locale (`npm run dev -- --host`): fluidità, calore, tocco, rotazione.
-- [ ] **Step 5:** Commit `fix: polish performance and accessibility`.
+- [x] **Step 5:** Commit `fix: polish performance and accessibility`.
+
+> Fatto il 26/12/2026: peso, tastiera, albero dei nomi per i lettori di schermo, testo al 200%, 320 px, Safari 27, Firefox 150, WebKit precedente, anteprima di condivisione. Restano a Marco: ascolto con VoiceOver (Step 2) e prova sul telefono (Step 4).
 
 ### Task 17: Pubblicazione
 

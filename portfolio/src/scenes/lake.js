@@ -130,13 +130,13 @@ export function create({ renderer, small, reduced: still = false, base = '/' }) 
     maxDpr: 1.5,
     async load() {
       if (built) return;
-      night.load(); const images = prints.load(base), table = [], stone = keep(await bakeStone(renderer, small ? 1024 : 2048)); if (gone) { stone.dispose(); return; }
+      const images = prints.load(base), table = [], stone = keep(await bakeStone(renderer, small ? 1024 : 2048)); if (gone) { stone.dispose(); return; }
       uni.stone.value = stone.grain; uni.stoneN.value = stone.bump;
       // un pezzo alla volta, così intanto la pagina resta fluida
       for (const o of createStones({ defs: STONES, uniforms: uni })) { keep(o.geometry); keep(o.material); add(o, 0); table.push(o); await pause(); if (gone) { trash.splice(0).forEach((x) => x.dispose()); return; } }
       // lanterna e passaporto si appoggiano sulla forma vera della pietra
       const [slab, rest] = table.slice(TABLE_AT), drop = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, -1, 0)), top = (x, z) => { drop.ray.origin.set(x, 3, z); return drop.intersectObject(slab)[0]?.point.y ?? 0.27; };
-      rest.position.y = top(rest.position.x, rest.position.z) + 0.1; rest.updateMatrixWorld(); night.settle(top);
+      rest.position.y = top(rest.position.x, rest.position.z) + 0.1; rest.updateMatrixWorld(); night.settle(top); await pause(); await night.load(pause); if (gone) return;
       const n = small ? 320 : 380, detail = small ? 4 : 5; pebbles(rock(3.3, 0.4, 0.08, detail), n); await pause(); if (gone) return;
       pebbles(rock(5.9, 0.6, 0.11, detail), n); bed(); await images; if (gone) return; built = true;
       // riflesso e schermo sono due destinazioni diverse: si preparano entrambe
@@ -150,7 +150,8 @@ export function create({ renderer, small, reduced: still = false, base = '/' }) 
     warm(r) {
       const list = scene.children, n = warmed >> 1, o = list[n]; if (!o) return true;
       list.forEach((x) => { x.visible = x === o; }); r.setScissorTest(true); r.setScissor(0, 0, 1, 1);
-      r.setRenderTarget(warmed % 2 ? null : mirror); r.render(scene, camera); r.setRenderTarget(null); r.setScissorTest(false);
+      if (warmed % 2 || o !== water) { r.setRenderTarget(warmed % 2 ? null : mirror); r.render(scene, camera); }   // l'acqua non sta nel suo riflesso
+      r.setRenderTarget(null); r.setScissorTest(false);
       list.forEach((x) => { x.visible = true; }); warmed++;
       return false;
     },

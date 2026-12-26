@@ -12,6 +12,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "look": "node scripts/look-sheet.mjs",
+    "budget": "node scripts/budget.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -71,8 +71,9 @@ export function createNight({ uniforms, airGLSL, renderer }) {
       [lantern, glass, book].forEach((o) => o.updateMatrixWorld(true)); wick.copy(a); wick.y += FLAME + 0.012; lamp.set(wick.x, wick.y, wick.z, lamp.w);
       uniforms.uPage.value.copy(book.matrixWorld).multiply(M.makeScale(PAGE[0], PAGE[1] / 2, 1)).invert();
     },
-    load() {
-      const image = drawPages(); if (!image) return;             // senza disegno restano le pagine bianche: i nomi sono nei testi
+    async load(pause) {
+      const work = drawPages(); let step = work.next(); while (!step.done) { await pause(); step = work.next(); }
+      const image = step.value; if (!image) return;             // senza disegno restano le pagine bianche: i nomi sono nei testi
       const t = keep(new THREE.CanvasTexture(image)); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; renderer.initTexture?.(t); own.page.value = t; own.shown.value = 1;
     },
     show(on) { objects.forEach((o) => { o.visible = on; }); },

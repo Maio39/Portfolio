@@ -14,12 +14,15 @@ let turn = Promise.resolve();
 const inTurn = (fn) => { const mine = turn.then(fn); turn = mine.catch(() => {}); return mine; };
 const image = async (url) => { const b = await (await file(url)).blob(); return inTurn(() => createImageBitmap(b, RAW)); };
 // Una foto grande caricata in un colpo solo blocca la pagina per un decimo di secondo: si taglia a strisce, una per fotogramma.
+// Firefox (provato con la 150) manda alla scheda grafica sempre l'inizio della foto, non la striscia ritagliata: lì si carica intera.
+const WHOLE = /Firefox\//.test(navigator.userAgent);
 export async function texture(url, { srgb, repeat = true, small }) {
   const whole = await image(url), { width: w, height: h } = whole, rows = srgb ? 128 : 256;
   const t = new THREE.DataTexture(null, w, h);
   Object.assign(t, { colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: small ? 4 : 16 });
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.userData.strips = [];
+  if (WHOLE) { t.userData.strips.push({ y: 0, bitmap: whole }); return t; }
   for (let y = 0; y < h; y += rows) t.userData.strips.push({ y, bitmap: await createImageBitmap(whole, 0, y, w, Math.min(rows, h - y), RAW) });
   whole.close();
   return t;
@@ -29,10 +32,13 @@ export function* upload(r, t) {
   const { strips } = t.userData; t.userData.strips = null;
   if (strips) t.source.dataReady = false;
   t.needsUpdate = true; r.initTexture(t);
+  // copyTextureToTexture di three interroga la scheda grafica cinque volte a striscia, e ogni volta la pagina aspetta: qui si copia e basta
+  const gl = r.getContext(), bind = () => r.state.bindTexture(gl.TEXTURE_2D, r.properties.get(t).__webglTexture);
   for (const { y, bitmap } of strips ?? []) {
-    t.generateMipmaps = y + bitmap.height >= t.image.height;
-    r.copyTextureToTexture(new THREE.Texture(bitmap), t, null, { x: 0, y, z: 0 }); bitmap.close(); yield;
+    bind(); [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [gl.UNPACK_ALIGNMENT, 4], [gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE]].forEach(([k, v]) => gl.pixelStorei(k, v));
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, bitmap.width, bitmap.height, gl.RGBA, gl.UNSIGNED_BYTE, bitmap); r.state.unbindTexture(); bitmap.close(); yield;
   }
+  if (strips) { bind(); gl.generateMipmap(gl.TEXTURE_2D); r.state.unbindTexture(); yield; }
 }
 // altezze di un'immagine in bianco e nero, da leggere punto per punto
 export const relief = async (url) => {

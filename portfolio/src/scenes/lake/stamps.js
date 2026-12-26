@@ -7,7 +7,8 @@ export const STAMPS = [
 ];
 const FONT = '"Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", Arial, sans-serif';
 
-export function drawPages(width = 2048, height = 1436) {
+// Un pezzo per volta (generatore): tutto insieme fermerebbe la pagina un decimo di secondo. Alla fine restituisce il disegno.
+export function* drawPages(width = 2048, height = 1436) {
   const canvas = document.createElement('canvas'), c = canvas.getContext?.('2d'); if (!c) return null;
   canvas.width = width; canvas.height = height; const W = width / 2, H = height / 2;
   c.fillStyle = '#efe6d2'; c.fillRect(0, 0, width, height);
@@ -17,11 +18,13 @@ export function drawPages(width = 2048, height = 1436) {
     c.strokeStyle = color; c.globalAlpha = alpha;
     for (let k = -4; k < 58; k++) { c.beginPath(); for (let x = 0; x <= width; x += 12) { const u = (x % W) / W, y = k * 27 + Math.sin(u * 6.28 + o + k * 0.12) * 34 + Math.sin(u * 18.85 + o * 2) * 9; if (x) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); }
   });
+  yield;
   // un aereo di carta in trasparenza su ogni pagina
   c.globalAlpha = 0.13; c.fillStyle = '#6a4a35';
   [W / 2, W * 1.5].forEach((x) => { const s = 260; c.beginPath(); c.moveTo(x + s, H - s * 0.75); c.lineTo(x - s, H - s * 0.1); c.lineTo(x - s * 0.35, H + s * 0.15); c.closePath(); c.fill(); c.beginPath(); c.moveTo(x + s, H - s * 0.75); c.lineTo(x - s * 0.22, H + s * 0.2); c.lineTo(x + s * 0.2, H + s * 0.62); c.closePath(); c.fill(); });
   c.globalAlpha = 0.62; c.fillStyle = '#5b4a3a'; c.font = `600 30px ${FONT}`; c.textAlign = 'left'; c.fillText('12', 54, height - 48); c.textAlign = 'right'; c.fillText('13', width - 54, height - 48);
-  STAMPS.forEach((s, i) => stamp(c, s, W + s.at[0] * W, H - s.at[1] * H, s.size * W, i));
+  for (const [i, s] of STAMPS.entries()) { yield; c.globalAlpha = 0.62; stamp(c, s, W + s.at[0] * W, H - s.at[1] * H, s.size * W, i); }
+  yield;
   // la piega al centro
   const g = c.createLinearGradient(W - 130, 0, W + 130, 0); g.addColorStop(0, '#5a402800'); g.addColorStop(0.47, '#5a402866'); g.addColorStop(0.5, '#2a1a0ecc'); g.addColorStop(0.53, '#5a402866'); g.addColorStop(1, '#5a402800');
   c.globalAlpha = 1; c.fillStyle = g; c.fillRect(W - 130, 0, 260, height);

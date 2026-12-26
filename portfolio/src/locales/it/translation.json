@@ -1,4 +1,5 @@
 {
+  "description": "Marco Maier, sviluppatore full-stack. Esperienza, progetti e contatti, raccontati come un giorno in viaggio.",
   "nav": { "label": "Menu principale", "home": "Marco Maier, torna all’inizio", "about": "Chi sono", "work": "Esperienza", "projects": "Progetti", "contact": "Contatti", "brief": "In breve", "journey": "Torna al viaggio", "menu": "Menu", "close": "Chiudi", "language": "Lingua", "stages": "Tappe del viaggio", "skip": "Vai al contenuto" },
   "stages": {
     "alba": { "name": "Alba", "title": "Marco Maier", "role": "Sviluppatore full-stack", "text": "Costruisco applicazioni web su misura, dal database all’interfaccia.", "journey": "Qui comincia un giorno in viaggio con me.", "start": "Inizia il viaggio", "short": "Vai al sodo" },

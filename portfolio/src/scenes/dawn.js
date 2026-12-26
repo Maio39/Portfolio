@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createLight, setLight } from '../look/day';
 import { FILM_GLSL, LIGHT_GLSL, NOISE_GLSL } from '../look/film';
 import { createRoute } from '../look/flight';
+import { gridBands } from '../look/grid';
 import { createPlane } from '../look/plane';
 import { createThread } from '../look/thread';
 
@@ -34,15 +35,14 @@ const PHOTO = (alpha) => `varying vec2 v; varying vec3 w; uniform sampler2D phot
 
 // La foto diventa un rilievo: ogni punto alla sua distanza vera.
 function relief(disp) {
-  const P = new Float32Array(W * HH * 3), uv = new Float32Array(W * HH * 2), ix = new Uint32Array((W - 1) * (HH - 1) * 6), g = new THREE.BufferGeometry();
+  const P = new Float32Array(W * HH * 3), uv = new Float32Array(W * HH * 2);
   for (let j = 0; j < HH; j++) for (let i = 0; i < W; i++) {
     const k = j * W + i, z = KD / (5 + (disp[k] / 65535) * 35); let a = (i / (W - 1) - 0.5) * 2 * TH, b = (0.5 - j / (HH - 1)) * 2 * TV;
     if (i === 0 || i === W - 1) a *= 1.35; if (j === HH - 1) b *= 1.4; if (j === 0) b *= 1.12;       // margine oltre il bordo
     const x = a * z, y = b * z; P.set([x, H + y * CP - z * SP, -(z * CP + y * SP)], k * 3); uv.set([i / (W - 1), 1 - j / (HH - 1)], k * 2);
   }
-  let q = 0; for (let j = 0; j < HH - 1; j++) for (let i = 0; i < W - 1; i++) { const a = j * W + i, c = a + W; ix.set([a, c, a + 1, a + 1, c, c + 1], q); q += 6; }   // dall'orizzonte verso di noi
-  g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(new THREE.BufferAttribute(ix, 1));
-  return g;
+  const bands = gridBands({ position: [P, 3], uv: [uv, 2] }, W, HH);   // dall'orizzonte verso di noi
+  return { bands, dispose() { bands.forEach((g) => g.dispose()); } };
 }
 
 export function create({ renderer, small, base }) {
@@ -96,7 +96,7 @@ export function create({ renderer, small, base }) {
       const [shape, ...images] = await Promise.all([relief3 ? null : file(f.depth).then((r) => r.arrayBuffer()), ...maps]);
       [uni.photo.value, uni.matte.value, uni.fog.value] = images;
       uni.tr.value = A.texture; trail.uniforms.a.value = B.texture;
-      if (shape) { relief3 = keep(relief(new Uint16Array(shape))); layers.forEach((m) => { m.geometry = relief3; }); }
+      if (shape) { relief3 = keep(relief(new Uint16Array(shape))); layers.forEach((m) => { m.geometry = relief3.bands[0]; relief3.bands.slice(1).forEach((g) => { const o = new THREE.Mesh(g, m.material); o.frustumCulled = false; o.renderOrder = m.renderOrder; m.add(o); }); }); }
       if (gone) return;
       // la scia si disegna in un'immagine a parte: va preparata con quella destinazione, o si ricompila al primo uso
       const screen = renderer.getRenderTarget(); renderer.setRenderTarget(B); const ready = renderer.compileAsync(wind, flat); renderer.setRenderTarget(screen);

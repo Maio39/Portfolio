@@ -10,14 +10,15 @@ const LABEL = { wide: 150, tall: 46, far: 13 };      // spazio di un nome sullo 
 // un colpetto: il sasso si solleva appena, ricade due volte e si ferma
 export const hop = (t) => { let v = 0.95, at = t; const g = 6.5; for (let i = 0; i < 3; i++) { const long = (2 * v) / g; if (at < 0) return 0; if (at < long) return v * at - (g * at * at) / 2; at -= long; v *= 0.38; } return 0; };
 
-export function createMarkers({ uniforms }) {
+export async function createMarkers({ uniforms, pause }) {
   const own = { ...uniforms, ...stoneUniforms(), stone: uniforms.stone, stoneN: uniforms.stoneN, uEye: uniforms.uEye };
-  const list = GEAR.map((g, i) => {
+  const list = [];
+  for (const [i, g] of GEAR.entries()) {
     const { rr } = dice(70 + i * 7), s = g.size, h = s * rr(0.74, 0.86);
     const o = new THREE.Mesh(rock(i * 1.9 + 4, rr(0.2, 0.5), 0.1, 16), stoneMaterial(own, { color: COLORS[(i * 3) % 5], look: [1.1, rr(0.5, 1.2), 20 + i, 0], paint: RED }));
     o.scale.set(s, h, s * 0.8); o.rotation.set(-0.1 + rr(-0.05, 0.05), rr(-0.35, 0.35), rr(-0.08, 0.08)); o.position.set(g.x, ground(g.x, g.d) + h * 0.62, -g.d); o.frustumCulled = false; o.updateMatrixWorld();
-    return { o, y: o.position.y, tilt: o.rotation.z, h, at: -9 };
-  });
+    list.push({ o, y: o.position.y, tilt: o.rotation.z, h, at: -9 }); await pause();
+  }
   const marks = GEAR.map(() => ({ x: 0, y: 0, sx: 0, sy: 0, r: 0, alpha: 0 })), v = new THREE.Vector3();
   return {
     objects: list.map((q) => q.o), marks,

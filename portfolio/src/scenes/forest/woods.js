@@ -110,7 +110,7 @@ export async function growWoods({ scene, small, mat, maps: X, heights, models: {
     W = NX + 3,
     side = (i) => { const u = (i / NX) * 2 - 1; return Math.sign(u) * (1.6 * Math.abs(u) + 1.8 * Math.abs(u) ** 3); };
     for (let j = -1; j <= rows; j++) {
-      if (j % 30 === 0) await pause();
+      if (j % 6 === 0) await pause();
       const d = D0 + j * STEP, c = path(d);
       for (let i = -1; i <= NX + 1; i++) { const x = c + side(i), k = ((j + 1) * W + i + 1) * 5; A[k] = x; A[k + 1] = ground(x, d); A[k + 2] = -d; A[k + 3] = PATHW(x, d); }
     }
@@ -135,7 +135,7 @@ export async function growWoods({ scene, small, mat, maps: X, heights, models: {
     await pause(); // ai lati e in fondo
     const P = [], K = [], ix = [], nx = 150, nd = 170;
     for (let j = 0; j <= nd; j++) {
-      if (j % 20 === 0) await pause();
+      if (j % 6 === 0) await pause();
       const d = 0.3 + 95 * (j / nd) ** 1.35;
       for (let i = 0; i <= nx; i++) {
         const u = (i / nx) * 2 - 1, x = path(Math.min(d, 60)) + Math.sign(u) * (2.2 * Math.abs(u) + 46 * Math.abs(u) ** 2.6), e = Math.abs(x - path(d)), hid = d < 43 && e < 3.0;

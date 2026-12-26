@@ -74,7 +74,7 @@ p { margin: 0; max-width: 58ch; text-wrap: pretty; }
 html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::before { opacity: 1; }
 .bar.on-paper { background: var(--paper); color: var(--ink); }
 .bar a, .bar button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-weight: 600; cursor: pointer; }
-.bar .name { margin-right: auto; font-size: 1.15rem; letter-spacing: -.02em; justify-content: flex-start; }
+.bar .name { margin-right: auto; font-size: min(1.15rem, 6vw); white-space: nowrap; letter-spacing: -.02em; justify-content: flex-start; }
 .bar nav { display: flex; gap: inherit; }
 .bar nav a { position: relative; }
 .bar nav a[aria-current]::after, .language button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 2.5px; border-radius: 2px; background: #e9331a; }
@@ -94,6 +94,7 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
 
 @media (max-width: 859px) {
   .menu-button { display: inline-flex !important; }
+  .bar { font-size: min(1rem, 5.4vw); } .bar .name { font-size: min(1.15rem, 5.4vw); }
   .bar nav { position: fixed; inset: 0; z-index: -1; flex-direction: column; justify-content: center; gap: 6px; padding: var(--bar) var(--side) 40px; background: var(--night); color: var(--light); visibility: hidden; opacity: 0; transition: opacity .2s, visibility 0s .2s; overflow-y: auto; }
   .bar.open nav { visibility: visible; opacity: 1; transition: opacity .25s; }
   .bar.open { color: var(--light); background: none; }
@@ -112,7 +113,8 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
 @property --low { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --beside { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --high { syntax: "<number>"; inherits: true; initial-value: 0; }
-.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); transition: --low .5s, --high .5s, --beside .5s; background: linear-gradient(to right, color-mix(in srgb, var(--deep) calc(90% * var(--beside)), transparent), color-mix(in srgb, var(--deep) calc(86% * var(--beside)), transparent) 14%, color-mix(in srgb, var(--deep) calc(77% * var(--beside)), transparent) 25%, color-mix(in srgb, var(--deep) calc(60% * var(--beside)), transparent) 34%, color-mix(in srgb, var(--deep) calc(36% * var(--beside)), transparent) 42%, color-mix(in srgb, var(--deep) calc(14% * var(--beside)), transparent) 50%, color-mix(in srgb, var(--deep) calc(4% * var(--beside)), transparent) 56%, transparent 62%), linear-gradient(to top right, color-mix(in srgb, var(--deep) calc(94% * var(--low)), transparent), color-mix(in srgb, var(--deep) calc(72% * var(--low)), transparent) 30%, transparent 64%), radial-gradient(ellipse 46% 66% at 0 0, color-mix(in srgb, #21130b calc(92% * var(--high)), transparent) 0%, color-mix(in srgb, #21130b calc(86% * var(--high)), transparent) 40%, color-mix(in srgb, #21130b calc(70% * var(--high)), transparent) 60%, color-mix(in srgb, #21130b calc(46% * var(--high)), transparent) 76%, color-mix(in srgb, #21130b calc(20% * var(--high)), transparent) 90%, color-mix(in srgb, #21130b calc(5% * var(--high)), transparent) 102%, transparent 112%); }
+/* nessuna sfumatura oltre il 100%: Firefox la tronca e si vede un arco */
+.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); transition: --low .5s, --high .5s, --beside .5s; background: linear-gradient(to right, color-mix(in srgb, var(--deep) calc(90% * var(--beside)), transparent), color-mix(in srgb, var(--deep) calc(86% * var(--beside)), transparent) 14%, color-mix(in srgb, var(--deep) calc(77% * var(--beside)), transparent) 25%, color-mix(in srgb, var(--deep) calc(60% * var(--beside)), transparent) 34%, color-mix(in srgb, var(--deep) calc(36% * var(--beside)), transparent) 42%, color-mix(in srgb, var(--deep) calc(14% * var(--beside)), transparent) 50%, color-mix(in srgb, var(--deep) calc(4% * var(--beside)), transparent) 56%, transparent 62%), linear-gradient(to top right, color-mix(in srgb, var(--deep) calc(94% * var(--low)), transparent), color-mix(in srgb, var(--deep) calc(72% * var(--low)), transparent) 30%, transparent 64%), radial-gradient(ellipse 51.5% 73.9% at 0 0, color-mix(in srgb, #21130b calc(92% * var(--high)), transparent) 0%, color-mix(in srgb, #21130b calc(86% * var(--high)), transparent) 35.7%, color-mix(in srgb, #21130b calc(70% * var(--high)), transparent) 53.6%, color-mix(in srgb, #21130b calc(46% * var(--high)), transparent) 67.9%, color-mix(in srgb, #21130b calc(20% * var(--high)), transparent) 80.4%, color-mix(in srgb, #21130b calc(5% * var(--high)), transparent) 91.1%, transparent 100%); }
 .backdrop[data-high] .scrim { --low: 0; --high: 1; }
 .backdrop[data-side] .scrim { --low: 0; --beside: 1; }
 .scrim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--deep) 5%, transparent 95%), linear-gradient(to right, var(--deep), transparent 78%); opacity: 0; transition: opacity .3s; }
@@ -170,7 +172,7 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
 }
 
 /* salita: i nomi stanno sopra i sassi, il testo di quello che si ha davanti sta di lato */
-.live .chapter-body > .gear { max-width: none; }
+.live .chapter-body > .gear { max-width: none; } .live .chapter-body:has(.gear) > p { max-width: min(36vw, 480px); }
 .gear ul { list-style: none; margin: 0; padding: 0; }
 .gear button { position: fixed; z-index: 2; left: 0; top: 0; min-height: 44px; border: 0; padding: 0 4px; background: none; color: var(--light); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; opacity: 0; pointer-events: none; isolation: isolate; touch-action: pan-y; }
 .gear button::before { content: ""; position: absolute; z-index: -1; inset: 5px -10px; border-radius: 99px; background: #0d0d12b8; transition: background-color .25s; }
@@ -180,6 +182,7 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
 @media (hover: hover) { .gear button:not([aria-current]):hover::before { background: #0d0d12; } }
 @media (max-width: 859px) {
   .live .chapter-body:has(.gear) > p { display: none; }
+  html:has(.backdrop[data-full]) .gear button:not([aria-current], :focus-visible) { opacity: 0 !important; pointer-events: none; }   /* testo ingrandito: resta il nome del sasso davanti */
   /* titolo su due righe: l'ombra in alto scende un po' di più, e si muove con lui */
   .live .chapter-body:has(.gear)::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 290px; pointer-events: none; background: linear-gradient(transparent, #17140f66 90px, #17140f66 175px, transparent); }
 }
@@ -198,6 +201,9 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
 .live .certs li > div { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
 .live .certs .links { grid-area: 1 / 2 / 3; flex-wrap: nowrap; gap: 0 16px; } .certs .closer { align-items: center; }
 .live .certs-title { margin-top: 10px; }
+/* colonna stretta o testo ingrandito: i link vanno sotto al nome, non sopra */
+.certs { overflow-wrap: anywhere; } .live .certs li { container-type: inline-size; }
+@container (max-width: 20.5rem) { .live .certs li > div { grid-template-columns: minmax(0, 1fr); } .live .certs .links { grid-area: auto !important; flex-wrap: wrap; } }
 @media (max-width: 859px) {
   .live .chapter-body:has(.certs) { align-content: space-between !important; padding-bottom: 24px; } .live .farewell > p:first-child { display: none; }
   .live .farewell { max-width: none; width: 100%; gap: 8px; }

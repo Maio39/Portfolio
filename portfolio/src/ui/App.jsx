@@ -49,6 +49,7 @@ export default function App({ scenes = SCENES }) {
   };
   useLayoutEffect(() => {
     document.title = `Marco Maier, ${t('stages.alba.role').toLowerCase()}`;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t('description'));
     if (!kept.current) return;
     const [id, top] = kept.current; kept.current = null;
     window.scrollTo({ top: window.scrollY + document.getElementById(id).getBoundingClientRect().top - top, behavior: 'instant' });

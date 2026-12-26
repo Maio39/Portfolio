@@ -30,6 +30,7 @@ test('ruotare lo schermo lascia nello stesso punto', () => {
 test('si prepara la scena verso cui si sta andando', () => {
   const at = (stage, local) => nearScene(locate(yOf({ stage, local }, L), L));
   expect(at('bosco', 0.5)).toBe('ridge'); expect(at('bosco', 0.1)).toBe('dawn'); expect(at('bosco', 0.3)).toBeNull(); expect(at('sentiero', 0.9)).toBeNull();
+  expect(at('alba', 0.05)).toBeNull(); expect(at('alba', 0.15)).toBe('forest');   // il bosco è la scena più pesante: si parte appena si scorre
 });
 
 const stock = (over = {}) => {

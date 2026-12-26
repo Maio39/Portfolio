@@ -37,6 +37,12 @@ test('uscire e tornare non ricostruisce le pietre; chiudere durante il caricamen
 });
 test('le tappe del lago condividono una sola scena', () => expect(STAGES.filter((s) => s.scene === 'lake').map((s) => s.span)).toEqual([[0, 0.4], [0.4, 0.8], [0.8, 1]]));
 test('su schermi grandi i pixel hanno un tetto', async () => { const [s] = await make({ small: false }); s.resize(1920, 1080); expect(1920 * 1080 * s.maxDpr ** 2).toBeLessThan(2.61e6); s.resize(1000, 700); expect(s.maxDpr).toBe(1.5); s.dispose(); });
-test('riscaldamento: ogni oggetto una volta per il riflesso e una per lo schermo, poi tutto visibile', async () => {
-  const [s, r] = await make(); r.render.mockClear(); let n = 0; while (!s.warm(r)) n++; expect(n).toBe(s.scene.children.length * 2); expect(r.render).toHaveBeenCalledTimes(n); expect(s.scene.children.every((c) => c.visible)).toBe(true); s.dispose();
+test('riscaldamento: ogni oggetto una volta per il riflesso (tranne l’acqua) e una per lo schermo, poi tutto visibile', async () => {
+  const [s, r] = await make(); r.render.mockClear(); let n = 0; while (!s.warm(r)) n++; expect(n).toBe(s.scene.children.length * 2); expect(r.render).toHaveBeenCalledTimes(n - 1); expect(s.scene.children.every((c) => c.visible)).toBe(true); s.dispose();
+});
+test('riscaldamento: il ritaglio di un pixel non resta mai acceso, o lo schermo si congelerebbe', async () => {
+  const [s, r] = await make(); let cut = false, to = null, frames = 0; r.setScissorTest = (on) => { cut = on; }; r.setRenderTarget = (t) => { to = t; };
+  r.render = () => { expect(cut).toBe(true); };
+  for (let done = false; !done; frames++) { done = s.warm(r); expect([cut, to]).toEqual([false, null]); }
+  expect(frames).toBeGreaterThan(5); s.dispose();
 });
