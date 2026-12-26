@@ -11,6 +11,7 @@
     "deploy": "gh-pages -d dist",
     "test": "vitest run",
     "lint": "eslint .",
+    "look": "node scripts/look-sheet.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
