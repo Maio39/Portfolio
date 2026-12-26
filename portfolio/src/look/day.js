@@ -43,7 +43,7 @@ export const createLight = () => ({
   t: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, mir: { value: 1 },
   uVeil: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uSun: { value: new THREE.Color() }, uShade: { value: new THREE.Color() },
   uSunDir: { value: new THREE.Vector3(0, 0.3, -1).normalize() }, uExposure: { value: 1 },
-  uNight: { value: 0 }, uBreath: { value: 0 }, ...Object.fromEntries(SKY.map((k) => [skyName(k), { value: new THREE.Color() }])),
+  uLamp: { value: new THREE.Vector4() }, uPage: { value: new THREE.Matrix4() }, uNight: { value: 0 }, uBreath: { value: 0 }, ...Object.fromEntries(SKY.map((k) => [skyName(k), { value: new THREE.Color() }])),
 });
 
 export function setLight(light, day) {

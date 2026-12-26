@@ -1,24 +1,18 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { facts } from '../../content/facts';
-import { focus } from '../../engine/focus';
-
-const watch = (fn) => focus.subscribe(fn), read = () => focus.value;
+import { useNear } from '../useNear';
 
 // Nel viaggio le schermate sono le stampe appese sul lago; in "In breve" e senza 3D sono immagini normali.
 export default function Projects({ titleId }) {
-  const { t } = useTranslation(), list = useRef(null), [turn, setTurn] = useState(0), near = useSyncExternalStore(watch, read);
+  const { t } = useTranslation(), list = useRef(null), [turn, setTurn] = useState(0), [near, look] = useNear();
 
   // Sul telefono si legge un progetto per volta: quello della stampa che si ha davanti.
   const section = () => list.current?.closest('section');
   useEffect(() => {
-    const look = () => { const r = section()?.getBoundingClientRect(); if (r?.height) setTurn((window.innerHeight / 2 - r.top) / r.height < 0.5 ? 0 : 1); };
-    look(); window.addEventListener('scroll', look, { passive: true }); window.addEventListener('resize', look);
-    return () => { window.removeEventListener('scroll', look); window.removeEventListener('resize', look); };
-  }, []);
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') focus.set(null); };
-    window.addEventListener('keydown', onKey); return () => { window.removeEventListener('keydown', onKey); focus.set(null); };
+    const read = () => { const r = section()?.getBoundingClientRect(); if (r?.height) setTurn((window.innerHeight / 2 - r.top) / r.height < 0.5 ? 0 : 1); };
+    read(); window.addEventListener('scroll', read, { passive: true }); window.addEventListener('resize', read);
+    return () => { window.removeEventListener('scroll', read); window.removeEventListener('resize', read); };
   }, []);
   // con la tastiera si può raggiungere il progetto che non è davanti: la pagina ci va
   const reach = (i) => {
@@ -39,7 +33,7 @@ export default function Projects({ titleId }) {
             <p className="stack">{p.tech.join(', ')}{!p.url && <> · <span className="closed">{t('projects.closed')}</span></>}</p>
             <div className="actions">
               {p.url && <a className="button primary" href={p.url} target="_blank" rel="noopener noreferrer">{t('projects.visit')}<span className="sr">: {p.name}, {t('projects.newTab')}</span></a>}
-              <button type="button" className="button closer" aria-pressed={near === i} onClick={() => focus.set(near === i ? null : i)}>{t('projects.closer')}<span className="sr">: {p.name}</span></button>
+              <button type="button" className="button closer" aria-pressed={near === i} onClick={() => look(i)}>{t('projects.closer')}<span className="sr">: {p.name}</span></button>
             </div>
           </article>
         ))}

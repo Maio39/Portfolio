@@ -23,6 +23,6 @@
     "lollo": { "text": "Sito per un locale di Cerro Maggiore: aperipizza, cocktail e serate evento. Menu, posizione e contatti a portata di mano, pensato prima di tutto per il telefono." },
     "casadelpane": { "text": "Sito vetrina per il panificio di Michela e Antonella: pane artistico, pasticceria, caffetteria e catering." }
   },
-  "certs": { "title": "Certificazioni", "verify": "Verifica" },
-  "contact": { "email": "Scrivimi un’email", "linkedin": "LinkedIn", "github": "GitHub", "copy": "Copia indirizzo", "copied": "Indirizzo copiato", "again": "Torna all’alba" }
+  "certs": { "stamp": "Vedi il timbro", "title": "Certificazioni", "verify": "Verifica" },
+  "contact": { "email": "Scrivimi un’email", "linkedin": "LinkedIn", "github": "GitHub", "copy": "Copia indirizzo", "copied": "Indirizzo copiato", "copyFailed": "Copia non riuscita: l’indirizzo è selezionato, copialo da qui", "again": "Torna all’alba" }
 }

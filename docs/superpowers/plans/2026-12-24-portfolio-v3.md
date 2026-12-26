@@ -255,9 +255,9 @@ La bozza `bosco-raggi` è bocciata da Marco (forzata, scollegata). Non si porta 
 
 **Files:** Modify `src/scenes/lake.js`, `src/ui/chapters/Contacts.jsx`; Test `src/ui/Contacts.test.jsx`
 
-- [ ] **Step 1: Test**: tre certificazioni con i link giusti; compaiono solo i contatti presenti; "Copia indirizzo" conferma a voce e a schermo, e se la copia è negata seleziona il testo; "Torna all'alba" riporta all'inizio.
-- [ ] **Step 2:** Intervallo `.8-1`: stelle, lanterna su una pietra, passaporto con tre timbri. La lanterna illumina davvero pietre, acqua e filo. L'aereo riparte dall'acqua.
-- [ ] **Step 3:** Controllo di scena e `npm run look`. Commit `feat: add night and contacts`. **Fermarsi: ok di Marco.**
+- [x] **Step 1: Test**: tre certificazioni con i link giusti; compaiono solo i contatti presenti; "Copia indirizzo" conferma a voce e a schermo, e se la copia è negata seleziona il testo; "Torna all'alba" riporta all'inizio.
+- [x] **Step 2:** Intervallo `.8-1`: stelle, lanterna su una pietra, passaporto con tre timbri. La lanterna illumina davvero pietre, acqua e filo. L'aereo riparte dall'acqua.
+- [x] **Step 3:** Controllo di scena e `npm run look`. Commit `feat: add night and contacts`. **Fermarsi: ok di Marco.**
 
 ## Fase E: cresta
 

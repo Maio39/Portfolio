@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FILM_GLSL, LIFT_GLSL, LIGHT_GLSL, NOISE_GLSL, finishGLSL } from './film';
+import { FILM_GLSL, LAMP_GLSL, LIFT_GLSL, LIGHT_GLSL, NOISE_GLSL, finishGLSL } from './film';
 import { PLANE_SIZE, THREAD_RATIO, floatAt, minWidth, scaleAt } from './flight';
 
 const RED = new THREE.Color('#B3120E');
@@ -14,10 +14,10 @@ export function createThread({ route, near, airGLSL, uniforms, size = PLANE_SIZE
   const object = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
     transparent: true, side: THREE.DoubleSide, uniforms: { ...uniforms, base: { value: RED }, twist: { value: 0.5 / half } }, ...material,
     vertexShader: 'uniform float mir; attribute vec2 e; varying vec2 k; varying vec3 w; varying float z; void main(){ k=e; w=position; vec4 q=vec4(position,1.); q.y*=mir; q=viewMatrix*q; z=-q.z; gl_Position=projectionMatrix*q; }',
-    fragmentShader: `varying vec2 k; varying vec3 w; varying float z; uniform vec3 base; uniform float twist; ${LIGHT_GLSL} ${NOISE_GLSL} ${FILM_GLSL} ${LIFT_GLSL} ${finishGLSL(airGLSL)}
+    fragmentShader: `varying vec2 k; varying vec3 w; varying float z; uniform vec3 base; uniform float twist; ${LIGHT_GLSL} ${NOISE_GLSL} ${FILM_GLSL} ${LIFT_GLSL} ${LAMP_GLSL} ${finishGLSL(airGLSL)}
       void main(){ float x=(k.y-.5)*2., nx=clamp(x,-.98,.98), nz=sqrt(1.-nx*nx), a=smoothstep(1.,.70,abs(x)); if(mir<0.) a*=1.-smoothstep(5.,9.,z); if(a<.06) discard;
         float s=abs(fract(k.x*twist+asin(nx)*.62)-.5)*2., fine=fwidth(k.x*twist), ply=mix(mix(.55,1.1,smoothstep(0.,.6,s)),.88,smoothstep(.2,.7,fine));
-        vec3 amb=lift(mix(uShade,uHaze,.65)*1.5+.10,.95); vec3 c=base*(amb*(.55+.6*nz)+uSun*(.55*nz+.9*x*x))*.5*ply; gl_FragColor=vec4(finish(c,w,z),a); }`,
+        vec3 amb=lift(mix(uShade,uHaze,.65)*1.5+.10,.95); vec3 c=base*(amb*(.55+.6*nz)+uSun*(.55*nz+.9*x*x)+lamp(w,vec3(0.),1.)*2.)*.5*ply; gl_FragColor=vec4(finish(c,w,z),a); }`,
   }));
   object.frustumCulled = false;
 

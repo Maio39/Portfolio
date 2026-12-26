@@ -19,6 +19,12 @@ export function createRoute(points, steps = 900) {
   return { length, paced, at(k, out) { const x = clamp(k, 0, 1) * steps, i = Math.min(steps - 1, Math.floor(x)); return out.lerpVectors(list[i], list[i + 1], x - i); } };
 }
 
+// Lo stesso percorso, che dopo la fine (k = 1) continua lungo altri punti fino a k = end. Fino a 1 non cambia nulla.
+export function extendRoute(route, points) {
+  const more = createRoute(points, 400), end = 1 + more.length / route.length;
+  return { ...route, end, on: (k) => 1 + (end - 1) * more.paced(k), at: (k, out) => (k <= 1 ? route.at(k, out) : more.at((k - 1) / (end - 1), out)) };
+}
+
 // Punto del filo con il suo respiro: più ampio vicino all'aereo, fermo con "riduci movimento" e quando l'aereo si posa (rest = 1).
 export function floatAt(route, k, { head, time, reduced, rest = 0 }, out) {
   route.at(k, out);

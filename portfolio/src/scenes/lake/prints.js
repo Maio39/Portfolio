@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FILM_GLSL, LIGHT_GLSL, NOISE_GLSL, finishGLSL } from '../../look/film';
 import { createRoute, floatAt } from '../../look/flight';
+import { frameOn } from './frame';
 import { createThread } from '../../look/thread';
 
 // I progetti: stampe di carta appese al filo rosso, teso fra tre pali piantati su due isolotti.
@@ -72,10 +73,7 @@ export function createPrints({ uniforms, airGLSL, renderer, near }) {
     },
     show(on) { objects.forEach((o) => { o.visible = on; }); },
     // telecamera per guardare la stampa i: distanza, dove cade sullo schermo (-1..1) e quanto girarsi verso di lei
-    view(i, { ahead, x, y, turn, pitch }, camera, out) {
-      const s = sheets[i], yaw = lerp(YAW, s.yaw, turn), tall = Math.tan(degToRad(camera.fov) / 2) * ahead, wide = tall * camera.aspect;
-      out.yaw = yaw; out.pitch = pitch; out.at.set(x * wide, y * tall, -ahead).applyEuler(out.turn.set(pitch, yaw, 0, 'YXZ')).negate().add(s.centre); return out;
-    },
+    view(i, how, camera, out) { return frameOn(sheets[i].centre, how, lerp(YAW, sheets[i].yaw, how.turn), camera, out); },
     push(i, force) { sheets[i].speed += force; },
     // quale stampa c'è sotto il punto dello schermo, oppure -1
     hit(x, y, camera) {

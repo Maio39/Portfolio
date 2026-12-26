@@ -97,8 +97,8 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   const start = () => { cancelAnimationFrame(raf); last = 0; if (!manual && !document.hidden) raf = requestAnimationFrame(loop); };
   // un testo più alto dello schermo si ferma solo quando se ne vede la fine
   // e se il testo riempie lo schermo (telefono) l'ombra diventa uniforme
-  const full = new Set(), wide = new Set(bodies.filter((b) => b.querySelector('.steps, .tech, .certs')).map((b) => b.parentElement.id));
-  const side = new Set(bodies.filter((b) => b.querySelector('.projects')).map((b) => b.parentElement.id));   // testi di lato, stampe appese accanto
+  const full = new Set(), wide = new Set(bodies.filter((b) => b.querySelector('.steps, .tech')).map((b) => b.parentElement.id));
+  const side = new Set(bodies.filter((b) => b.querySelector('.projects, .certs')).map((b) => b.parentElement.id));   // testi di lato, stampe o passaporto accanto
   const high = new Set(bodies.filter((b) => b.querySelector('.touch')).map((b) => b.parentElement.id));
   const refresh = () => {
     stale = true; full.clear();

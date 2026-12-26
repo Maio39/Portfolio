@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DONE_GLSL, FILM_GLSL, LIGHT_GLSL } from './film';
+import { DONE_GLSL, FILM_GLSL, LAMP_GLSL, LIGHT_GLSL } from './film';
 import { SKY_GLSL } from './sky';
 
 // La pietra comune a cresta, isole, meditazione e notte: trama minerale, forma, pile in equilibrio.
@@ -27,6 +27,7 @@ export const STONE_GLSL = ` vec3 rot(vec4 q,vec3 v){ return v+2.*cross(q.xyz,cro
   ao*=mix(.45,1.,smoothstep(-.02,.22,w.y+g.y*.05)); vec3 sc3=uSun*2.7*smoothstep(-.02,.05,uSunDir.y)*(1.+.35*uBreath);
   float up=n.y*.5+.5; vec3 amb=mix(haze(vec3(n.x,0.,n.z+.001))*.74,sky(normalize(vec3(n.x*.5,.75,n.z*.5)),1.)*1.25+sky(normalize(vec3(n.x,.18,n.z)),1.)*.42,up); vec3 dif=amb*2.15*ao+sc3*max(dot(n,uSunDir),0.)*sh+uSun*pow(max(.5+.5*dot(n,uSunDir),0.),4.)*.42*ao*(1.-.6*uNight);
   vec3 rf=reflect(-V,n); float nv=max(dot(n,V),0.), F=(.04+(1.-.04)*pow(1.-nv,5.)*(1.-ro*.75)); vec3 sp=(rf.y>0.?sky(rf,mix(.55,1.,ro)):haze(rf)*.45)*F*mix(ao,1.,.25); vec3 hv=normalize(V+uSunDir); float al2=ro*ro; float nh=max(dot(n,hv),0.); float D=al2*al2/pow(nh*nh*(al2*al2-1.)+1.,2.); sp+=sc3*sh*max(dot(n,uSunDir),0.)*min(D*.05*(.04+.96*pow(1.-max(dot(V,hv),0.),5.))*8.,3.);
+  dif+=lamp(w,n,.08)*ao; if(uLamp.w>.001){ vec3 lv=uLamp.xyz-w; float ld=length(lv); sp+=vec3(1.,.50,.17)*uLamp.w*pow(max(dot(n,normalize(lv/ld+V)),0.),mix(90.,18.,ro))*.10*(1.-ro*.6)/(ld*ld+.06)*smoothstep(.34,.66,length(lv.xz)/ld); }
   vec3 c=al*dif+sp; if(w.y<0.&&K.w>.5){ float dp=exp(w.y*3.4)*smoothstep(-3.,-.6,w.z); c=mix(vec3(.050,.050,.050)*(1.-.6*uNight),c*vec3(.62,.66,.60),dp); } gl_FragColor=vec4(done(c),1.); }`;
 
 // Niente "discard" qui: impedirebbe alla scheda grafica di saltare le pietre coperte da altre.
@@ -57,7 +58,7 @@ export function stoneMaterial(uniforms, { instanced = false, color = '#6f6a63', 
     side: THREE.DoubleSide, uniforms: { ...uniforms, col: { value: stoneColor(color) }, k: { value: new THREE.Vector4(...look) } },
     vertexShader: `uniform float mir; uniform vec3 col; uniform vec4 k; varying vec3 w,N,L,C; varying vec4 K; ${instanced ? 'attribute vec3 ic; attribute vec4 ik;' : ''}
       void main(){ mat4 M=modelMatrix; C=col; K=k; ${instanced ? 'M=M*instanceMatrix; C=ic; K=ik;' : ''} vec4 p=M*vec4(position,1.); w=p.xyz; mat3 m=mat3(M); vec3 s=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2])); N=normalize(m*(normal/s)); L=m*position; if(mir<0.) p.y=max(p.y,-.02); p.y*=mir; gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `varying vec3 w,N,L,C; varying vec4 K; uniform sampler2D stone,stoneN; uniform vec3 uEye; uniform vec4 El[${NE}]; uniform vec4 Er[${NE}]; uniform vec4 Eq[${NE}]; ${LIGHT_GLSL} ${FILM_GLSL} ${DONE_GLSL} ${SKY_GLSL} ${STONE_GLSL}`,
+    fragmentShader: `varying vec3 w,N,L,C; varying vec4 K; uniform sampler2D stone,stoneN; uniform vec3 uEye; uniform vec4 El[${NE}]; uniform vec4 Er[${NE}]; uniform vec4 Eq[${NE}]; ${LIGHT_GLSL} ${FILM_GLSL} ${DONE_GLSL} ${SKY_GLSL} ${LAMP_GLSL} ${STONE_GLSL}`,
   });
 }
 

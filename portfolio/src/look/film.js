@@ -20,6 +20,13 @@ export const FILM_GLSL = filmGLSL();
 // lift: anche di notte filo e aereo restano leggibili. Di giorno non cambia nulla.
 export const LIFT_GLSL = 'vec3 lift(vec3 c,float least){ return c*max(1.,least/max(dot(c,vec3(.2126,.7152,.0722)),.001)); }';
 
+// La lanterna: luce calda che si spegne con la distanza. Il suo serbatoio e il passaporto (uPage: dal mondo alla pagina, bordi a 1) fanno ombra.
+// lamp(punto, normale, avvolgenza) = luce che arriva. Con uLamp.w = 0 non costa nulla.
+export const LAMP_GLSL = `uniform vec4 uLamp; uniform mat4 uPage;
+vec3 lamp(vec3 w,vec3 n,float wrap){ if(uLamp.w<.001) return vec3(0.); vec3 l=uLamp.xyz-w; float d=length(l); l/=d; float s=smoothstep(.34,.66,length(l.xz));
+  vec3 a=(uPage*vec4(w,1.)).xyz, b=(uPage*vec4(uLamp.xyz,1.)).xyz; if(a.z<-.012&&b.z>0.){ vec2 q=abs(mix(a.xy,b.xy,a.z/(a.z-b.z))); s*=smoothstep(.86,1.16,max(q.x,q.y)); }
+  return vec3(1.,.50,.17)*uLamp.w*.62*max((dot(n,l)+wrap)/(1.+wrap),0.)*s/(d*d+.03); }`;
+
 export const LIGHT_GLSL = 'uniform float t,mir,uExposure; uniform vec2 res; uniform vec3 uVeil,uHaze,uSun,uShade,uSunDir;';
 
 // Chiusura di filo e aereo. Ogni scena fornisce la propria aria: vec3 air(vec3 colore, vec3 mondo, float distanza).

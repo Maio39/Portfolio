@@ -23,6 +23,6 @@
     "lollo": { "text": "Website for a venue in Cerro Maggiore: aperipizza, cocktails and event nights. Menu, location and contacts close at hand, designed for phones first." },
     "casadelpane": { "text": "Showcase website for Michela and Antonella’s bakery: artistic bread, pastries, coffee and catering." }
   },
-  "certs": { "title": "Certifications", "verify": "Verify" },
-  "contact": { "email": "Send me an email", "linkedin": "LinkedIn", "github": "GitHub", "copy": "Copy address", "copied": "Address copied", "again": "Back to dawn" }
+  "certs": { "stamp": "See the stamp", "title": "Certifications", "verify": "Verify" },
+  "contact": { "email": "Send me an email", "linkedin": "LinkedIn", "github": "GitHub", "copy": "Copy address", "copied": "Address copied", "copyFailed": "Copy failed: the address is selected, copy it from here", "again": "Back to dawn" }
 }

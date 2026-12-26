@@ -16,7 +16,7 @@ export const RIDGES_GLSL = `
   return vec4(c,a); }`;
 
 export function createRidges({ uniforms, distance = 62 }) {
-  const object = new THREE.Mesh(new THREE.PlaneGeometry(170, 30).translate(0, 15, -distance), new THREE.ShaderMaterial({
+  const object = new THREE.Mesh(new THREE.PlaneGeometry(320, 30).translate(0, 15, -distance), new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, uniforms,
     vertexShader: 'uniform float mir; varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; p.y*=mir; gl_Position=projectionMatrix*viewMatrix*p; }',
     fragmentShader: `varying vec3 w; uniform vec3 uEye; ${LIGHT_GLSL} ${NOISE_GLSL} ${FILM_GLSL} ${DONE_GLSL} ${SKY_GLSL} ${RIDGES_GLSL} void main(){ vec4 c=ridges(w,uEye); if(c.a<.002) discard; gl_FragColor=vec4(done(c.rgb),c.a); }`,
