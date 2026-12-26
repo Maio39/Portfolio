@@ -40,17 +40,17 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
     if (!lost) cast.want(at.scene, nearScene(at), now);
     const e = lost ? null : cast.get(at.scene);
     // chi è pronto ma non ancora in vista si prepara un pezzo per volta; poi il disegno vero copre tutto
-    if (!lost) cast.each((s) => { if (s.warm && !warm.has(s) && (s !== e?.scene || cover === 1)) { if (s.warm(renderer)) warm.add(s); drawn = ''; } });
+    if (!lost) cast.each((s) => { if (s.warm && !warm.has(s) && (s !== e?.scene || cover === 1)) { if (s.warm(renderer, s === e?.scene)) warm.add(s); drawn = ''; } });
     let ready = e?.state === 'ready' && (!e.scene.warm || warm.has(e.scene));
 
     if (ready) {
       if (e.fitted !== width + height) { e.fitted = width + height; e.scene.resize(width, height); drawn = ''; }
       pointer.lerp(aim, 1 - Math.exp(-dt * 4));
-      const s = layout.stages.find((x) => x.id === at.stage), dpr = Math.min(quality.dpr, e.scene.maxDpr ?? 9);
+      const s = layout.stages.find((x) => x.id === at.stage), dpr = Math.min(quality.dpr * (e.scene.detail ?? 1), e.scene.maxDpr ?? 9);
       // lo scorrimento a scatti della rotella diventa un movimento continuo, uguale per ogni scena
       flow = shown !== at.scene || cover === 1 ? at.sceneP : flow + (at.sceneP - flow) * (1 - Math.exp(-dt * 4.5));
       const p = reduced ? (s.span[0] + s.span[1]) / 2 : flow, key = `${at.scene} ${p} ${dpr} ${breath.value}`;
-      if (!reduced || drawn !== key) {               // con "riduci movimento" si disegna solo quando cambia tappa
+      if (!reduced || drawn !== key || e.scene.busy) {   // con "riduci movimento" si disegna solo quando cambia tappa (o finché la scena non è nitida)
         try {
           if (ratio !== dpr) { ratio = dpr; renderer.setPixelRatio(dpr); renderer.setSize(width, height, false); }
           e.scene.update({ p, dt, time: reduced ? 0 : now / 1000, pointer: reduced ? pointer.set(0, 0) : pointer, reduced, breath: breath.value, day: reduced ? dayAt(at.stage, 0.5, stages) : day });
@@ -97,7 +97,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   // un testo più alto dello schermo si ferma solo quando se ne vede la fine
   // e se il testo riempie lo schermo (telefono) l'ombra diventa uniforme
   const full = new Set(), wide = new Set(bodies.filter((b) => b.querySelector('.steps, .tech, .projects, .certs')).map((b) => b.parentElement.id));
-  const high = new Set(bodies.filter((b) => b.querySelector('.breathe')).map((b) => b.parentElement.id));
+  const high = new Set(bodies.filter((b) => b.querySelector('.touch')).map((b) => b.parentElement.id));
   const refresh = () => {
     stale = true; full.clear();
     bodies.forEach((b) => { b.style.setProperty('--tall', `${b.offsetHeight}px`); if (wide.has(b.parentElement.id) && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
@@ -106,8 +106,12 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   on(window, 'resize', refresh);
   on(document, 'visibilitychange', start);
   on(window, 'pointermove', (e) => { if (e.pointerType !== 'touch') aim.set((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2); }, { passive: true });
-  // un tocco fuori da link e pulsanti arriva alla scena (l'acqua del lago risponde)
-  on(window, 'pointerdown', (e) => { const s = cast.get(shown); if (s?.state === 'ready' && !e.target.closest?.('a, button')) s.scene.tap?.((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2); }, { passive: true });
+  // un tocco fuori da link e pulsanti arriva alla scena (l'acqua del lago risponde). Col dito conta solo se non si sta scorrendo.
+  let finger = null;
+  const tap = (e) => { const s = cast.get(shown); if (s?.state === 'ready' && !e.target.closest?.('a, button')) s.scene.tap?.((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2); };
+  on(window, 'pointerdown', (e) => { if (e.pointerType === 'touch') finger = [e.clientX, e.clientY]; else tap(e); }, { passive: true });
+  on(window, 'pointerup', (e) => { if (finger && Math.hypot(e.clientX - finger[0], e.clientY - finger[1]) < 10) tap(e); finger = null; }, { passive: true });
+  on(window, 'pointercancel', () => { finger = null; }, { passive: true });
   on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); lost = true; cast.clear(); onFail('lost', undefined); });
   on(canvas, 'webglcontextrestored', () => { lost = false; cover = 1; stale = true; });
   const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refresh);

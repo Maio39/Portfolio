@@ -20,7 +20,8 @@ function fold() {
   return g;
 }
 
-export function createPlane({ route, near, airGLSL, uniforms, size = PLANE_SIZE, material = {} }) {
+// mark: trasparenza scritta nell'immagine; il bosco la usa per riconoscere ciò che si muove
+export function createPlane({ route, near, airGLSL, uniforms, size = PLANE_SIZE, material = {}, mark = '1.' }) {
   const geometry = fold(), object = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
     transparent: true, side: THREE.DoubleSide, uniforms: { ...uniforms, paper: { value: PAPER } }, ...material,
     vertexShader: 'uniform float mir; varying vec3 nn,w; varying vec2 v; varying float cr,z; attribute float c; void main(){ v=uv; cr=c; nn=normalize(mat3(modelMatrix)*normal); vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; p.y*=mir; p=viewMatrix*p; z=-p.z; gl_Position=projectionMatrix*p; }',
@@ -30,7 +31,7 @@ export function createPlane({ route, near, airGLSL, uniforms, size = PLANE_SIZE,
         float f=max(dot(N,uSunDir),0.), b=max(dot(-N,uSunDir),0.);
         vec3 amb=.34*mix(mix(uShade,uHaze,.45),mix(uHaze,vec3(dot(uHaze,vec3(.333))),.45)*1.25,.5+.5*N.y)+.05; amb=lift(amb,.10+.055*N.y);
         // la carta è sottile: il sole la attraversa anche da dietro (.30)
-        vec3 c=p*(amb+uSun*(.30+f*2.0+b*.8))*1.9; c*=mix(.50,1.,smoothstep(0.,.10,cr)); gl_FragColor=vec4(finish(c,w,z),1.); }`,
+        vec3 c=p*(amb+uSun*(.30+f*2.0+b*.8))*1.9; c*=mix(.50,1.,smoothstep(0.,.10,cr)); gl_FragColor=vec4(finish(c,w,z),${mark}); }`,
   }));
   object.frustumCulled = false;
 

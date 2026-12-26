@@ -143,3 +143,16 @@ test('un singolo inciampo non cambia la nitidezza, una fatica vera sì', () => {
   const q = createQuality(1.5); for (let i = 0; i < 450; i++) q.frame(i % 45 === 20 ? 120 : 16.7); expect(q.dpr).toBe(1.5);
   for (let i = 0; i < 45; i++) q.frame(i % 3 ? 16.7 : 33.4); expect(q.dpr).toBeLessThan(1.5);
 });
+test('col dito la scena risponde al tocco, non allo scorrimento; col mouse subito', async () => {
+  const s = setup(), tap = vi.fn(), open = s.scenes.dawn.open; s.scenes.dawn.open = async () => { const m = await open(); return { create: (c) => Object.assign(m.create(c), { tap }) }; };
+  s.stage.frame(0); await settle(); s.stage.frame(16);
+  const send = (type, pointerType, clientY) => { const e = new Event(type, { bubbles: true }); Object.assign(e, { pointerType, clientX: 5, clientY }); document.querySelector('main').dispatchEvent(e); };
+  send('pointerdown', 'touch', 10); send('pointercancel', 'touch', 60); send('pointerdown', 'touch', 10); send('pointerup', 'touch', 80); expect(tap).not.toHaveBeenCalled();
+  send('pointerdown', 'touch', 10); send('pointerup', 'touch', 12); expect(tap).toHaveBeenCalledTimes(1);
+  send('pointerdown', 'mouse', 10); send('pointerup', 'mouse', 12); expect(tap).toHaveBeenCalledTimes(2);
+});
+test('con "riduci movimento" si ridisegna finché la scena non è nitida, poi basta', async () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true, addEventListener() {}, removeEventListener() {} });
+  const s = setup(), open = s.scenes.dawn.open; let n = 0; s.scenes.dawn.open = async () => { const m = await open(); return { create: (c) => Object.defineProperty(Object.assign(m.create(c), { render() { n++; } }), 'busy', { get: () => n < 5 }) }; };
+  s.stage.frame(0); await settle(); for (let t = 16; t < 400; t += 16) s.stage.frame(t); expect(n).toBe(5); vi.restoreAllMocks();
+});

@@ -4,11 +4,18 @@ float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return s; }`;
 
+// Lo stesso rumore letto da un'immagine: per le scene con molti materiali costa molto meno.
+export const FAST_NOISE_GLSL = `uniform sampler2D ntex;
+float n(vec2 p){ vec2 i=floor(p),f=p-i; f=f*f*(3.-2.*f); return textureGrad(ntex,(i+f+.5)/256.,dFdx(p)/256.,dFdy(p)/256.).r; }
+float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*n(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return s; }`;
+
 // tone: da luce lineare a colore da schermo. film: ultimo passaggio, su colori da schermo.
-export const FILM_GLSL = `
-vec3 tone(vec3 c){ c*=.60; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); }
+export const TONE_GLSL = 'vec3 tone(vec3 c){ c*=.60; c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14); return pow(clamp(c,0.,1.),vec3(1./2.2)); }';
+export const filmGLSL = (grain = '.015') => `
+${TONE_GLSL}
 float grain(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
-vec3 film(vec3 c,vec2 uv,float t){ c*=mix(.62,1.,smoothstep(1.3,.38,length((uv-.5)*vec2(1.2,1.05)))); return c+(grain(vec3(floor(gl_FragCoord.xy),floor(mod(t,64.)*24.)))-.5)*.015; }`;
+vec3 film(vec3 c,vec2 uv,float t){ c*=mix(.62,1.,smoothstep(1.3,.38,length((uv-.5)*vec2(1.2,1.05)))); return c+(grain(vec3(floor(gl_FragCoord.xy),floor(mod(t,64.)*24.)))-.5)*${grain}; }`;
+export const FILM_GLSL = filmGLSL();
 
 // lift: anche di notte filo e aereo restano leggibili. Di giorno non cambia nulla.
 export const LIFT_GLSL = 'vec3 lift(vec3 c,float least){ return c*max(1.,least/max(dot(c,vec3(.2126,.7152,.0722)),.001)); }';

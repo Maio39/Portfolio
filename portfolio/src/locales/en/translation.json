@@ -3,7 +3,7 @@
   "stages": {
     "alba": { "name": "Dawn", "title": "Marco Maier", "role": "Full-stack developer", "text": "I build custom web applications, from the database to the interface.", "journey": "This is where a day on the road with me begins.", "start": "Start the journey", "short": "Get to the point" },
     "mondo": { "name": "World", "title": "My travels", "text": "Every place left me something. Tap a point to read a memory." },
-    "bosco": { "name": "Forest", "title": "In the woods I slow down", "text": "Nature is where I find the right pace.", "work": "I work the same way: first I read the terrain, then I choose the path." },
+    "bosco": { "name": "Forest", "title": "In the woods I slow down", "text": "Nature is where I find the right pace.", "work": "I work the same way: first I read the terrain, then I choose the path.", "touch": "Touch the woods: the wind picks up." },
     "sentiero": { "name": "Path", "title": "My path so far" },
     "salita": { "name": "Climb", "title": "The tools I use", "text": "Every climb needs the right gear. Here is mine, and where I used it." },
     "progetti": { "name": "Islands", "title": "My projects", "text": "Real websites, made for real people." },

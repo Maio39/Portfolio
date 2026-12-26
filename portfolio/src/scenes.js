@@ -4,6 +4,7 @@ const still = (name) => ({ wide: `${base}${name}/still-wide.webp`, tall: `${base
 
 export const SCENES = {
   dawn: { still: still('dawn'), open: () => import('./scenes/dawn') },
+  forest: { still: still('forest'), open: () => import('./scenes/forest') },
   // tre tappe nello stesso luogo: ognuna ha l'immagine ferma della sua ora
   lake: { still: { progetti: still('lake/progetti'), meditazione: still('lake/meditazione'), contatti: still('lake/contatti') }, open: () => import('./scenes/lake') },
 };

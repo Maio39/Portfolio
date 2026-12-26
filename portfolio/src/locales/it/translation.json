@@ -3,7 +3,7 @@
   "stages": {
     "alba": { "name": "Alba", "title": "Marco Maier", "role": "Sviluppatore full-stack", "text": "Costruisco applicazioni web su misura, dal database all’interfaccia.", "journey": "Qui comincia un giorno in viaggio con me.", "start": "Inizia il viaggio", "short": "Vai al sodo" },
     "mondo": { "name": "Mondo", "title": "I miei viaggi", "text": "Ogni luogo mi ha lasciato qualcosa. Tocca un punto per leggere un ricordo." },
-    "bosco": { "name": "Bosco", "title": "Nel bosco rallento", "text": "La natura è il posto dove ritrovo il ritmo giusto.", "work": "Lavoro allo stesso modo: prima capisco il terreno, poi scelgo la strada." },
+    "bosco": { "name": "Bosco", "title": "Nel bosco rallento", "text": "La natura è il posto dove ritrovo il ritmo giusto.", "work": "Lavoro allo stesso modo: prima capisco il terreno, poi scelgo la strada.", "touch": "Tocca il bosco: si alza il vento." },
     "sentiero": { "name": "Sentiero", "title": "Il mio percorso" },
     "salita": { "name": "Salita", "title": "Gli strumenti che uso", "text": "Una salita si affronta con l’attrezzatura giusta. Ecco la mia, e dove l’ho usata." },
     "progetti": { "name": "Isole", "title": "I miei progetti", "text": "Siti veri, fatti per persone vere." },

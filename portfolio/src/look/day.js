@@ -6,7 +6,7 @@ import { STAGES } from '../content/stages';
 const HOURS = {
   alba:        { veil: '#EDB370', haze: '#D9954E', sun: '#FFB566', shade: '#3A2412', sunElevation: 4,   exposure: 1.0 },
   mondo:       { veil: '#BFD0DC', haze: '#9DB6C8', sun: '#FFE3BD', shade: '#2B3A4C', sunElevation: 18,  exposure: 1.0 },
-  bosco:       { veil: '#E9CF9C', haze: '#CDB47E', sun: '#FFD795', shade: '#3A3420', sunElevation: 30,  exposure: 1.0 },
+  bosco:       { veil: '#EBBF84', haze: '#D4A265', sun: '#FFC47C', shade: '#3A2B18', sunElevation: 30,  exposure: 1.0 },
   sentiero:    { veil: '#DDE3E0', haze: '#B9C8CC', sun: '#FFF1DA', shade: '#45525A', sunElevation: 55,  exposure: 1.05 },
   salita:      { veil: '#EBD9B5', haze: '#D0BD98', sun: '#FFE4B8', shade: '#4A4436', sunElevation: 40,  exposure: 1.05 },
   progetti:    { veil: '#EDB878', haze: '#DB9F62', sun: '#FFBE73', shade: '#3E2E2A', sunElevation: 7,   exposure: 1.0 },

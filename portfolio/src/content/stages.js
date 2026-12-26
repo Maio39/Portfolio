@@ -2,7 +2,7 @@
 export const STAGES = [
   { id: 'alba', scene: 'dawn', length: 5, span: [0, 1], menu: 'about' },
   { id: 'mondo', scene: 'earth', length: 4, span: [0, 1], menu: null },
-  { id: 'bosco', scene: 'forest', length: 6, span: [0, 1], menu: null },
+  { id: 'bosco', scene: 'forest', length: 7, span: [0, 1], menu: null },
   { id: 'sentiero', scene: 'ridge', length: 5, span: [0, 0.55], menu: 'work' },
   { id: 'salita', scene: 'ridge', length: 4, span: [0.55, 1], menu: null },
   { id: 'progetti', scene: 'lake', length: 5, span: [0, 0.4], menu: 'projects' },

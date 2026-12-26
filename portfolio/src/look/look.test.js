@@ -55,5 +55,5 @@ test('il controllo riconosce le scene con un aspetto proprio', () => {
   expect(ownLook("import { createThread } from '../look/thread';")).toEqual([]);
 });
 test('nessuna scena ha un aspetto proprio', () => {
-  if (existsSync('src/scenes')) readdirSync('src/scenes').filter((f) => !f.includes('.test.')).forEach((f) => expect(ownLook(readFileSync(`src/scenes/${f}`, 'utf8')), f).toEqual([]));
+  if (existsSync('src/scenes')) readdirSync('src/scenes', { recursive: true }).filter((f) => f.endsWith('.js') && !f.includes('.test.')).forEach((f) => expect(ownLook(readFileSync(`src/scenes/${f}`, 'utf8')), f).toEqual([]));
 });
