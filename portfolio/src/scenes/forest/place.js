@@ -41,14 +41,21 @@ export const HEROES = [{ d: 12.2, o: -1.5, r: 0.17 }, { d: 20.6, o: 1.5, r: 0.17
 const FIRST = [[1.75, 3.0, 0.21], [-2.35, 4.7, 0.19], [-1.95, 8.4, 0.17], [2.75, 7.0, 0.17], [-4.3, 7.3, 0.2], [3.05, 11.2, 0.16]];
 // Rotta: esce da dietro il primo tronco, poi va e viene sul sentiero e passa tre volte dietro un albero.
 const bump = (d, a, b, c, e) => ss(d, a, b) * (1 - ss(d, c, e));
-export const drift = (d) => {
+const swing = (d) => {
   let o = 0.42 - 0.72 * ss(d, 4.2, 6.6) + 0.55 * ss(d, 7, 9.5);
   HEROES.forEach((h, i) => { o += Math.sign(h.o) * [2.6, 2.1, 2.6][i] * bump(d, h.d - 1.9, h.d + 2.9, h.d + 3.0, h.d + 7.4); });
-  return o + 2.3 * ss(d, 31.5, 40);
+  return o;
 };
+// alla fine resta a sinistra: è il lato da cui l'aereo rientra nel luogo dopo
+export const drift = (d) => swing(d) - 1.2 * ss(d, 30.5, 37);
+const before = (d) => swing(d) + 2.3 * ss(d, 31.5, 40);   // la prima rotta: gli alberi sono piantati attorno a questa
 export const height = (d) => 0.62 + 0.30 * (1 - ss(d, 1, 4)) + 0.10 * Math.sin(d * 0.55) + 0.22 * HEROES.reduce((a, h) => a + bump(d, h.d - 1, h.d + 2.2, h.d + 2.8, h.d + 6), 0) - 0.10 * ss(d, 32, 36);
-export const ROUTE = [[2.95, 1.35, -1.2], [2.52, 1.14, -2.55]];
-for (let d = 3.6; d <= 38.5; d += 0.7) ROUTE.push([path(d) + drift(d) + 1.1 * (1 - ss(d, 3.2, 4.8)), level(d) * 0.6 + base(path(d) + drift(d), d) * 0.4 + height(d), -d]);
+const fly = (side) => {
+  const points = [[2.95, 1.35, -1.2], [2.52, 1.14, -2.55]];
+  for (let d = 3.6; d <= 38.5; d += 0.7) points.push([path(d) + side(d) + 1.1 * (1 - ss(d, 3.2, 4.8)), level(d) * 0.6 + base(path(d) + side(d), d) * 0.4 + height(d), -d]);
+  return points;
+};
+export const ROUTE = fly(drift);
 
 // quanto l'aereo sta avanti: cresce sempre, quindi rimpicciolisce sempre
 export const lead = (p) => 4.2 + 1.0 * p + 1.4 * p * p + 0.6 * p ** 3;
@@ -63,12 +70,12 @@ const LANES = [[4.2, 0.62], [11.5, 0.42], [18.5, 0.42], [25, 0.42], [32, 0.5]]; 
 export function plant() {
   const { rnd, rr } = dice(7),
     T = [...FIRST.map(([x, d, r]) => ({ x, d, r })), ...HEROES.map((h) => ({ x: path(h.d) + h.o, d: h.d, r: h.r, hero: true }))],
-    R = createRoute(ROUTE),
+    R = createRoute(fly(before)),
     q = new THREE.Vector3(),
-    fly = [];
-  for (let i = 0; i <= 400; i++) { R.at(i / 400, q); fly.push([q.x, -q.z]); }
+    air = [];
+  for (let i = 0; i <= 400; i++) { R.at(i / 400, q); air.push([q.x, -q.z]); }
   const clear = (x, d, m) => T.every((t) => (t.x - x) ** 2 + (t.d - d) ** 2 > m * m),
-    sky = (x, d) => fly.every(([a, b]) => (a - x) ** 2 + (b - d) ** 2 > 0.5625),
+    sky = (x, d) => air.every(([a, b]) => (a - x) ** 2 + (b - d) ** 2 > 0.5625),
     sun = (x, d) => LANES.every(([l, w]) => d < l + 3.2 || Math.abs(x - 0.3 * (d - l) - path(l)) > w);
   const add = (x, d, m) => { if (Math.abs(x - path(d)) > 1.4 && clear(x, d, m) && sky(x, d) && sun(x, d)) T.push({ x, d, r: rr(0.11, 0.2) }); };
   for (let i = 0; i < 900; i++) { const d = rr(8, 52); add(path(d) + rr(1.5, 5.5) * (rnd() < 0.5 ? -1 : 1), d, 2.9); }                  // vicino al sentiero

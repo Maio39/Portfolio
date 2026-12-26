@@ -12,7 +12,8 @@ export const FILES = (small) => ({ photo: `photo-${small ? '2k' : '4k'}.jpg`, ma
 // Geometria della ripresa, misurata dal movimento del drone: focale, inclinazione, altezza.
 const F = 2059, KD = 196, PITCH = 0.3142, H = 3.162, TV = 540 / F, TH = 960 / F, CP = Math.cos(PITCH), SP = Math.sin(PITCH), W = 385, HH = 217;
 const SUN = new THREE.Vector3(-0.2, 0.3, -1).normalize(), NEAR = 5;
-const ROUTE = [[2.1, 0.1, 3.7], [1.4, 0.3, 4.3], [0.8, 0.5, 5.0], [0.34, 0.66, 5.7], [0.02, 0.7, 6.5], [-0.34, 0.55, 7.5], [-0.78, 0.34, 8.5], [-0.62, 0.24, 9.3], [0.0, 0.25, 9.5], [0.75, 0.27, 9.0], [1.45, 0.25, 8.85], [2.1, 0.33, 9.1], [2.5, 0.5, 10.0], [2.3, 0.6, 11.2], [1.65, 0.5, 12.0], [1.0, 0.28, 12.5], [0.5, 0.02, 13.0]].map(([x, y, z]) => [x, y, -z]);
+// L'ultimo tratto resta a destra e si perde nella foschia: nel bosco l'aereo rientra da lì.
+const ROUTE = [[2.1, 0.1, 3.7], [1.4, 0.3, 4.3], [0.8, 0.5, 5.0], [0.34, 0.66, 5.7], [0.02, 0.7, 6.5], [-0.34, 0.55, 7.5], [-0.78, 0.34, 8.5], [-0.62, 0.24, 9.3], [0.0, 0.25, 9.5], [0.75, 0.27, 9.0], [1.45, 0.25, 8.85], [2.1, 0.33, 9.1], [2.5, 0.5, 10.0], [2.42, 0.6, 11.0], [2.2, 0.56, 12.0], [2.0, 0.4, 12.9], [1.85, 0.22, 13.6]].map(([x, y, z]) => [x, y, -z]);
 
 const MIST = `uniform sampler2D fog,tr; uniform vec2 sunAt; uniform float asp,end;
   float soft(vec2 p){ return n(p)*.55+n(p*2.1+7.)*.3+n(p*4.4+3.)*.15; }

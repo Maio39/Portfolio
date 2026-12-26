@@ -68,8 +68,10 @@ p { margin: 0; max-width: 58ch; text-wrap: pretty; }
 .skip { position: fixed; z-index: 30; left: 12px; top: -80px; padding: 12px 18px; background: var(--light); color: var(--ink); border-radius: 8px; }
 .skip:focus { top: 12px; }
 .bar { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--bar); box-sizing: border-box; padding: 0 var(--side); display: flex; align-items: center; gap: 8px clamp(14px, 2.2vw, 32px); background: linear-gradient(#14141ab8, #14141a00); }
-/* nel bosco il cielo dietro al menu è chiaro: la sfumatura scende più in basso */
-html:has(.backdrop[data-high]) .bar:not(.on-paper, .open)::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -70%; pointer-events: none; background: linear-gradient(#170f08d9, #170f08a6 42%, #170f0800); }
+/* sui cieli chiari la sfumatura dietro al menu scende più in basso; nel bosco, il più chiaro, è piena */
+.bar:not(.on-paper, .open)::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -70%; pointer-events: none; background: linear-gradient(#170f08d9, #170f08a6 42%, #170f0800); opacity: 0; transition: opacity .5s; }
+@media (min-width: 860px) { html:has(.backdrop) .bar:not(.on-paper, .open)::before { opacity: .55; } }
+html:has(.backdrop[data-high]) .bar:not(.on-paper, .open)::before { opacity: 1; }
 .bar.on-paper { background: var(--paper); color: var(--ink); }
 .bar a, .bar button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; font-weight: 600; cursor: pointer; }
 .bar .name { margin-right: auto; font-size: 1.15rem; letter-spacing: -.02em; justify-content: flex-start; }
@@ -130,7 +132,7 @@ html:has(.backdrop[data-high]) .bar:not(.on-paper, .open)::before { content: "";
 .live .chapter-body > .steps, .live .chapter-body > .tech, .live .chapter-body > .projects, .live .chapter-body > .certs { max-width: 1240px; }
 
 /* nel bosco il sole arriva fin dietro alle parole: un'ombra morbida, che entra ed esce con loro */
-@media (min-width: 860px) { .live #bosco .chapter-body::before { content: ""; position: absolute; z-index: -1; left: -60px; top: -40px; width: calc(var(--side) + 860px); height: 700px; pointer-events: none; background: radial-gradient(ellipse 100% 74% at 0 26%, #1a1006a0, #1a100699 42%, #1a10068c 60%, #1a100652 77%, #1a10061a 90%, transparent); } }
+@media (min-width: 860px) { .live #bosco .chapter-body::before { content: ""; position: absolute; z-index: -1; left: -60px; top: -40px; width: calc(var(--side) + 860px); height: 700px; pointer-events: none; background: radial-gradient(ellipse 100% 74% at 0 26%, #1a1006a0, #1a100699 42%, #1a10068c 60%, #1a100652 77%, #1a10061a 90%, transparent); mask-image: linear-gradient(transparent, #000 130px); } }
 
 /* ---------- respiro ---------- */
 .touch { display: none; } @media (prefers-reduced-motion: no-preference) { .live .touch { display: inline; } }
