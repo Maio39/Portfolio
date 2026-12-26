@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { FILM_GLSL, LAMP_GLSL, LIFT_GLSL, LIGHT_GLSL, NOISE_GLSL, finishGLSL } from './film';
 import { PLANE_SIZE, THREAD_RATIO, floatAt, minWidth, scaleAt } from './flight';
 
-const RED = new THREE.Color('#B3120E');
+export const RED = new THREE.Color('#B3120E');
 
 export function createThread({ route, near, airGLSL, uniforms, size = PLANE_SIZE, segments = 420, material = {} }) {
   const count = segments + 1, half = size * THREAD_RATIO, geometry = new THREE.BufferGeometry(), index = [];

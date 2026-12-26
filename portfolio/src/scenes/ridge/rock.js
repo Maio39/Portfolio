@@ -80,7 +80,7 @@ export function createSunMap(uniforms, sun, size) {
 }
 
 // ---- materiale
-const CLIFF = (near) => `varying vec3 w,N,L,m; varying vec4 k; uniform sampler2D stone; uniform vec3 uEye; uniform float thin; uniform vec3 piles[3]; ${LIGHT_GLSL} ${FAST_NOISE_GLSL} ${FILM_GLSL} ${DONE_GLSL} ${AIR_GLSL} ${SHADE_GLSL} ${MIST_GLSL}
+const CLIFF = (near) => `varying vec3 w,N,L,m; varying vec4 k; uniform sampler2D stone; uniform vec3 uEye; uniform float thin; uniform vec4 piles[4]; ${LIGHT_GLSL} ${FAST_NOISE_GLSL} ${FILM_GLSL} ${DONE_GLSL} ${AIR_GLSL} ${SHADE_GLSL} ${MIST_GLSL}
  float two(vec2 p){ return n(p)*.64+n(p*2.3+5.1)*.36; }
  // trama e rilievo in una lettura sola: rilievo (xy), grana (z), macchie (w); da ogni lato che conta in quel punto
  vec2 lay(vec3 p,vec3 b,vec3 dx,vec3 dy,float k,inout vec3 o){ vec2 a=vec2(0.); if(b.x>0.){ vec4 q=textureGrad(stone,p.zy,dx.zy,dy.zy); a+=q.zw*b.x; q=q*2.-1.; o+=vec3(0.,q.y,q.x)*b.x*k; } if(b.y>0.){ vec4 q=textureGrad(stone,p.xz,dx.xz,dy.xz); a+=q.zw*b.y; q=q*2.-1.; o+=vec3(q.x,0.,q.y)*b.y*k; } if(b.z>0.){ vec4 q=textureGrad(stone,p.xy,dx.xy,dy.xy); a+=q.zw*b.z; q=q*2.-1.; o+=vec3(q.x,q.y,0.)*b.z*k; } return a; }
@@ -98,7 +98,7 @@ const CLIFF = (near) => `varying vec3 w,N,L,m; varying vec4 k; uniform sampler2D
   al*=k.x*mix(.55,1.08,smoothstep(.45,.95,m.x));
   vec3 soil=mix(vec3(.050,.038,.025),vec3(.046,.047,.017),mud)*(.6+.8*B.x); al=mix(al,soil,grass);
    vec3 dust=mix(vec3(.112,.092,.068),vec3(.168,.147,.118),B.y*.6+.4*A.y)*(.50+.95*B.x); al=mix(al,dust,trod*.9);
-  float ao=m.x*k.y; for(int i=0;i<3;i++){ vec3 q=w-piles[i]; ao*=mix(.42,1.,smoothstep(.22,.72,length(q))); }
+  float ao=m.x*k.y; for(int i=0;i<4;i++){ vec3 q=w-piles[i].xyz; ao*=mix(.42,1.,smoothstep(.22,.72,length(q)*piles[i].w)); }
   float sh=sunlit(w,g); vec3 sc=uSun*2.7; float up=n.y*.5+.5;
   vec3 amb=mix(far(n)*.80,skyUp,up);
   amb=mix(amb,vec3(dot(amb,vec3(.3,.6,.1))),.35); float nl=max(dot(n,uSunDir),0.); vec3 dif=amb*1.75*ao+sc*nl*sh+sc*.10*max(dot(g,normalize(vec3(-uSunDir.x,.1,-uSunDir.z))),0.)*ao;     // luce rimbalzata dalla nebbia e dalla roccia al sole

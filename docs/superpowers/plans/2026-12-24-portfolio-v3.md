@@ -275,9 +275,9 @@ La bozza `bosco-raggi` è bocciata da Marco (forzata, scollegata). Non si porta 
 
 **Files:** Modify `src/scenes/ridge.js`, `src/ui/chapters/Climb.jsx`; Test `src/ui/Climb.test.jsx`
 
-- [ ] **Step 1: Test**: dieci tecnologie, ognuna un pulsante con testo che dice dove è stata usata secondo `facts`; nessuna percentuale; con `sports: []` nessun cenno a sport precisi.
-- [ ] **Step 2:** Il filo segue il crinale e disegna il profilo della salita; le tecnologie sono sassolini accanto al filo, con etichette HTML.
-- [ ] **Step 3:** Controllo di scena e `npm run look`. Commit `feat: add climb with technologies`. **Fermarsi: ok di Marco.**
+- [x] **Step 1: Test**: dieci tecnologie, ognuna un pulsante con testo che dice dove è stata usata secondo `facts`; nessuna percentuale; con `sports: []` nessun cenno a sport precisi.
+- [x] **Step 2:** Il filo segue il crinale e disegna il profilo della salita; le tecnologie sono sassolini accanto al filo, con etichette HTML.
+- [x] **Step 3:** Controllo di scena e `npm run look`. Commit `feat: add climb with technologies`. **Fermarsi: ok di Marco.**
 
 ## Fase F: mondo
 

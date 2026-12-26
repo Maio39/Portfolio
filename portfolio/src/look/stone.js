@@ -21,7 +21,15 @@ export const STONE_GLSL = ` vec3 rot(vec4 q,vec3 v){ return v+2.*cross(q.xyz,cro
   if(b.z>0.){ a+=textureGrad(stone,p.xy,dx.xy,dy.xy)*b.z; vec3 q=textureGrad(stoneN,p.xy,dx.xy,dy.xy).xyz*2.-1.; m+=vec3(q.x,q.y,0.)*b.z; }
   vec3 n=normalize(m+g*1.55);
   float wet=smoothstep(.13+.10*(a.b-.5),.02,w.y)*K.w; vec3 al=C*(.55+.9*a.b)*(.72+.56*a.r); float lay=L.y+.22*L.x+.05*sin(L.x*5.+K.z)+.05*(a.b-.5); al*=.86+.28*smoothstep(-.3,.3,sin(lay*26.+K.z*4.+3.*a.b)); al=mix(al,al*1.7+.05,a.g*K.y*.75); al=mix(al,al*.38,a.a*K.y*.70);
-  float qz=smoothstep(.013,.004,abs(lay-.035+.030*(a.b-.5)+.014*(a.r-.5)))*step(1.5,K.y)+smoothstep(.007,.002,abs(lay+.045))*step(1.5,K.y); al=mix(al,vec3(.34,.31,.27)*(.45+1.1*a.r)*(1.-.45*a.a),min(qz,1.)*(.55+.4*a.b)); al*=1.45; al*=mix(1.,.42,wet); float ro=mix(.62-.18*a.g,.16,wet);
+  float qz=smoothstep(.013,.004,abs(lay-.035+.030*(a.b-.5)+.014*(a.r-.5)))*step(1.5,K.y)+smoothstep(.007,.002,abs(lay+.045))*step(1.5,K.y); al=mix(al,vec3(.34,.31,.27)*(.45+1.1*a.r)*(1.-.45*a.a),min(qz,1.)*(.55+.4*a.b)); al*=1.45;
+#ifdef PAINT
+  // segnavia dato a pennello: due tratti larghi, uno bianco e uno rosso, storti e consumati dove la pietra è ruvida
+  { vec2 q=L.xy-vec2(.0,.02); q=vec2(q.x,q.y-.09*sin(K.z*2.3)*q.x+.25*q.x*q.x); float soft=.0025+fwidth(L.y)*.8, hair=.5+.5*sin(q.y*520.+K.z*9.+3.*sin(q.x*14.+K.z)), end=.098+.012*sin(q.y*95.+K.z*3.)+.016*hair;
+    float edge=.0045*sin(q.x*46.+K.z*5.)+.003*sin(q.x*113.+K.z), a1=abs(q.y-.034-edge)-.0275, a2=abs(q.y+.028+edge*.8)-.0285, e1=abs(q.x+.012)-end, e2=abs(q.x-.010)-end*.94;
+    float face=smoothstep(.05,.30,L.z/length(L)), worn=face*(1.-.85*smoothstep(.10,.75,a.a))*(1.-.55*smoothstep(.55,.30,a.r))*mix(1.,.55+.45*hair,smoothstep(-.05,.0,max(e1,e2)));
+    al=mix(al,vec3(.46,.44,.39)*(.60+.75*a.r),smoothstep(soft,-soft,max(a1,e1))*worn); al=mix(al,paint*(.55+.75*a.r),smoothstep(soft,-soft,max(a2,e2))*worn); }
+#endif
+  al*=mix(1.,.42,wet); float ro=mix(.62-.18*a.g,.16,wet);
   float ao=1., sh=1.; for(int i=0;i<${NE};i++){ vec3 c=El[i].xyz; if(Er[i].x<.001) continue; vec3 o=rot(Eq[i],w-c)/Er[i].xyz, gn=normalize(rot(Eq[i],g)*Er[i].xyz); float r=length(o); if(abs(El[i].w-K.z)<.01) continue;
     float cosn=max(dot(gn,-o)/r,0.); ao*=1.-clamp(cosn/(r*r),0.,1.)*.92; vec3 rd=rot(Eq[i],uSunDir)/Er[i].xyz; float ld=length(rd); rd/=ld; float bb=dot(o,rd), hh=r*r-bb*bb; if(bb<0.) sh*=smoothstep(.86,1.25,sqrt(max(hh,0.))); }
   ao*=mix(.45,1.,smoothstep(-.02,.22,w.y+g.y*.05)); vec3 sc3=uSun*2.7*smoothstep(-.02,.05,uSunDir.y)*(1.+.35*uBreath);
@@ -53,12 +61,16 @@ export const stoneUniforms = () => ({
 export const stoneColor = (hex, out = new THREE.Color()) => out.set(hex).convertSRGBToLinear();
 
 // look = [scala della trama, grana (oltre 1,5: vena di quarzo), numero della pietra, 1 = bagnata vicino all'acqua]
-export function stoneMaterial(uniforms, { instanced = false, color = '#6f6a63', look = [0.85, 0.7, 0, 1] } = {}) {
+export function stoneMaterial(uniforms, { instanced = false, paint = null, color = '#6f6a63', look = [0.85, 0.7, 0, 1] } = {}) {
   return new THREE.ShaderMaterial({
-    side: THREE.DoubleSide, uniforms: { ...uniforms, col: { value: stoneColor(color) }, k: { value: new THREE.Vector4(...look) } },
+    side: THREE.DoubleSide, uniforms: { ...uniforms, col: { value: stoneColor(color) }, k: { value: new THREE.Vector4(...look) }, ...(paint && { paint: { value: paint } }) }, defines: paint ? { PAINT: 1 } : {},
     vertexShader: `uniform float mir; uniform vec3 col; uniform vec4 k; varying vec3 w,N,L,C; varying vec4 K; ${instanced ? 'attribute vec3 ic; attribute vec4 ik;' : ''}
       void main(){ mat4 M=modelMatrix; C=col; K=k; ${instanced ? 'M=M*instanceMatrix; C=ic; K=ik;' : ''} vec4 p=M*vec4(position,1.); w=p.xyz; mat3 m=mat3(M); vec3 s=vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2])); N=normalize(m*(normal/s)); L=m*position; if(mir<0.) p.y=max(p.y,-.02); p.y*=mir; gl_Position=projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `varying vec3 w,N,L,C; varying vec4 K; uniform sampler2D stone,stoneN; uniform vec3 uEye; uniform vec4 El[${NE}]; uniform vec4 Er[${NE}]; uniform vec4 Eq[${NE}]; ${LIGHT_GLSL} ${FILM_GLSL} ${DONE_GLSL} ${SKY_GLSL} ${LAMP_GLSL} ${STONE_GLSL}`,
+    fragmentShader: `varying vec3 w,N,L,C; varying vec4 K; uniform sampler2D stone,stoneN; uniform vec3 uEye; uniform vec4 El[${NE}]; uniform vec4 Er[${NE}]; uniform vec4 Eq[${NE}];
+#ifdef PAINT
+ uniform vec3 paint;
+#endif
+ ${LIGHT_GLSL} ${FILM_GLSL} ${DONE_GLSL} ${SKY_GLSL} ${LAMP_GLSL} ${STONE_GLSL}`,
   });
 }
 

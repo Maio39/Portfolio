@@ -98,12 +98,12 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   const start = () => { cancelAnimationFrame(raf); last = 0; if (!manual && !document.hidden) raf = requestAnimationFrame(loop); };
   // un testo più alto dello schermo si ferma solo quando se ne vede la fine
   // e se il testo riempie lo schermo (telefono) l'ombra diventa uniforme
-  const full = new Set(), wide = new Set(bodies.filter((b) => b.querySelector('.steps:not(.walk), .tech')).map((b) => b.parentElement.id));
-  const side = new Set(bodies.filter((b) => b.querySelector('.projects, .certs, .walk')).map((b) => b.parentElement.id));   // testi di lato, stampe o passaporto accanto
+  const full = new Set(), wide = new Set(), side = new Set(), mark = (set, on, b) => (on ? set.add(b.parentElement.id) : set.delete(b.parentElement.id));
   const high = new Set(bodies.filter((b) => b.querySelector('.touch')).map((b) => b.parentElement.id));
   const refresh = () => {
     stale = true; full.clear();
-    bodies.forEach((b) => { b.style.setProperty('--tall', `${b.offsetHeight}px`); if ((wide.has(b.parentElement.id) || (calm.matches && b.querySelector('.walk'))) && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
+    // wide: elenco a tutta larghezza; side: testi di lato, con stampe, pile o passaporto accanto
+    bodies.forEach((b) => { mark(wide, b.querySelector('.steps:not(.walk), .tech'), b); mark(side, b.querySelector('.projects, .certs, .walk'), b); b.style.setProperty('--tall', `${b.offsetHeight}px`); if ((wide.has(b.parentElement.id) || (calm.matches && b.querySelector('.walk'))) && b.firstElementChild.offsetTop < window.innerHeight * 0.3) full.add(b.parentElement.id); });
   };
   const events = new AbortController(), on = (target, type, fn, o = {}) => target.addEventListener(type, fn, { signal: events.signal, ...o });
   on(window, 'resize', refresh);
@@ -118,12 +118,13 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); lost = true; cast.clear(); onFail('lost', undefined); });
   on(canvas, 'webglcontextrestored', () => { lost = false; cover = 1; stale = true; });
   const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refresh);
-  bodies.forEach((b) => watch?.observe(b));
+  const swap = new MutationObserver(refresh);   // la salita passa dall'elenco ai sassi quando la scena è pronta
+  bodies.forEach((b) => { watch?.observe(b); swap.observe(b, { childList: true }); });
   refresh(); start();
 
   return {
     frame,
     get state() { return { dpr: ratio, shown, lost }; },
-    dispose() { cancelAnimationFrame(raf); events.abort(); watch?.disconnect(); cast.clear(); bodies.forEach((b) => { b.style.opacity = ''; b.style.removeProperty('--tall'); }); renderer.dispose(); },
+    dispose() { cancelAnimationFrame(raf); events.abort(); watch?.disconnect(); swap.disconnect(); cast.clear(); bodies.forEach((b) => { b.style.opacity = ''; b.style.removeProperty('--tall'); }); renderer.dispose(); },
   };
 }

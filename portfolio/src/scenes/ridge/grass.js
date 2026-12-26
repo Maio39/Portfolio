@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { DONE_GLSL, FILM_GLSL, LIGHT_GLSL } from '../../look/film';
 import { dice } from '../forest/place';
 import { AIR_GLSL } from './air';
-import { CAIRNS, bandOf, crest, ground } from './place';
+import { CAIRNS, GEAR, bandOf, crest, ground } from './place';
 import { SHADE_GLSL, green } from './rock';
 
 function tuft(blades, seed, wide = 1) {
@@ -30,7 +30,7 @@ export async function createGrass({ uniforms, small, pause }) {
   let n = 0; const spots = [];
   for (let i = 0; i < count * 14 && n < count; i++) {
     if (i % 60 === 0) await pause();
-    const d = -3 + 62 * rnd() ** 1.8, x = crest(d) + rr(-4.2, 4.2); if (rnd() > green(x, d) || CAIRNS.some((c) => Math.hypot(c.x - x, c.d - d) < 0.5)) continue;
+    const d = -3 + 62 * rnd() ** 1.8, x = crest(d) + rr(-4.2, 4.2); if (rnd() > green(x, d) || CAIRNS.some((c) => Math.hypot(c.x - x, c.d - d) < 0.5) || GEAR.some((c) => Math.abs(c.x - x) < 0.3 && d > c.d - 0.75 && d < c.d + 0.25)) continue;
     const y = ground(x, d), sx = (ground(x + 0.1, d) - y) / 0.1, sd = (ground(x, d + 0.1) - y) / 0.1; if (Math.hypot(sx, sd) > 0.8) continue;
     const s = rr(0.6, 1.35) * (0.65 + 0.5 * green(x, d)); lean.set(-sx * 0.5, 1, sd * 0.5).normalize(); o.position.set(x, y - 0.012, -d); o.quaternion.setFromUnitVectors(up, lean); o.rotateY(rnd() * 6.283); o.scale.set(s * 1.25, s, s * 1.25); o.updateMatrix(); (spots[bandOf(d)] ??= []).push([o.matrix.clone(), rnd()]); n++;
   }

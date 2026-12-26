@@ -1,5 +1,7 @@
 // La cresta, senza grafica: crinale, pile di pietre, passo di chi guarda e rotta dell'aereo. Misure in metri, d = avanti (z = -d).
 import * as THREE from 'three';
+import { facts } from '../../content/facts';
+import { TRAIL_END } from '../../engine/trail';
 import { createRoute } from '../../look/flight';
 import { fbm, noise } from '../forest/place';
 
@@ -47,13 +49,20 @@ export const bandOf = (d) => Math.max(0, Math.floor((d + 5) / BAND));
 const STEP = 8.5, BACK = 3.05;             // passi tra una pila e l'altra, distanza da cui la si guarda
 export const CAIRNS = [0, 1, 2].map((i) => { const d = 4.05 + i * STEP; return { d, x: crest(d) + 1.12 }; });
 export const cairnProgress = (i) => ((i + 0.5) / 3) * WORK;
+const COUNT = facts.tech.length, PACE = 26;         // sassi della salita, metri percorsi nella salita
+export const AHEAD = 3.2;
 const turnOf = (p) => (Math.min(p, WORK) / WORK) * 3 - 0.5;
 
 // ---- chi guarda: cammina, e davanti a ogni pila rallenta quasi fino a fermarsi
 export function walk(p) {
   const x = turnOf(p), d = CAIRNS[0].d - BACK + STEP * (x - (0.82 * Math.sin(2 * Math.PI * x)) / (2 * Math.PI)); if (p <= WORK) return d;
-  const q = (p - WORK) / (1 - WORK); return d + 37.9 * q - 11.5 * q * q;
+  const q = (p - WORK) / (1 - WORK); return d + PACE * (q - (0.35 * TRAIL_END * Math.sin(2 * Math.PI * ((q / TRAIL_END) * COUNT - 0.5))) / (2 * Math.PI * COUNT)) + 0.42 * (1 - Math.exp(-q / 0.15));
 }
+
+// ---- dieci sassi a destra del sentiero, uno per tecnologia: al suo turno ognuno sta a pochi passi
+export const gearProgress = (i) => WORK + ((1 - WORK) * TRAIL_END * (i + 0.5)) / COUNT;
+const EDGE = 0.95;
+export const GEAR = Array.from({ length: COUNT }, (_, i) => { const d = walk(gearProgress(i)) + AHEAD; return { d, x: crest(d) + EDGE + 0.1 * Math.sin(i * 2.4), size: 0.235 + 0.03 * Math.sin(i * 1.7 + 1) }; });
 const level = (d) => { let s = 0; for (let i = -4; i <= 4; i++) s += ground(crest(d + i * 0.35), d + i * 0.35); return s / 9; };
 export const eye = (p, out) => { const d = walk(p); return out.set(crest(d) - 0.12, level(d) + 1.42, -d); };
 const pull = (p) => { const x = turnOf(p), i = Math.round(x); return i < 0 || i > 2 || p > WORK ? [0, 0] : [i, 1 - ss(Math.abs(x - i), 0.04, 0.5)]; };
@@ -62,15 +71,21 @@ const a = new THREE.Vector3();
 export function look(p, from, { at, half, pitch }) {
   const d = walk(p), f = d + 7, away = Math.atan2(-(crest(f) - from.x), 7), [i, k] = pull(p), c = CAIRNS[i], rise = (level(f) - level(d)) / 7;
   const yaw = Math.atan2(-(c.x - from.x), c.d - d) + Math.atan(at * half);
-  a.set(lerp(away, yaw, k), pitch + 0.75 * Math.max(0, rise) * (1 - k), 0); return a;
+  a.set(lerp(away, yaw, k), pitch + 0.75 * Math.max(0, rise) * (1 - k), 0); if (p <= WORK - 0.045) return a;
+  // salita: lo sguardo segue il bordo del sentiero, dove stanno i sassi
+  const m = d + AHEAD, climb = ss(p, WORK - 0.045, WORK + 0.018), tall = half < 0.35;
+  a.x = lerp(a.x, Math.atan2(-(crest(m) + EDGE - from.x), AHEAD) + Math.atan((tall ? 0.3 : 0.36) * half), climb);
+  a.y = lerp(a.y, Math.atan2(level(m) + 0.2 - from.y, Math.hypot(crest(m) + EDGE - from.x, AHEAD)) + (tall ? 0.02 : 0.15), climb); return a;
 }
 
 // ---- rotta: entra da sinistra, gira dietro a ogni pila e alla fine se ne va a sinistra, oltre la cima
 const at = (x, d, h) => [x, level(d) * 0.5 + ground(x, d) * 0.5 + h, -d];
 export const ROUTE = [
   at(crest(-1.4) - 3.4, -1.4, 1.7), at(crest(0.2) - 2, 0.2, 1.1),
-  ...CAIRNS.flatMap(({ x, d }, i) => [...(i ? [at(x - 1.6, d - 2.2, 0.95)] : []), at(x - 1.02, d - 0.95, 0.84), at(x + 0.05, d + 0.72, 0.66), at(x + 0.8, d + 2.1, 1), at(x + 0.62, d + 3.5, 1.25), at(x - 0.35, d + 5, 1.2)]),
-  ...[28, 32, 36, 40, 44, 48, 52, 56, 60, 64].map((d, i) => at(crest(d) + (i % 2 ? 1.25 : 0.6), d, 1 + i * 0.05)), at(crest(68) - 1.2, 68, 2.7), at(crest(71) - 3.4, 71, 4), at(crest(74) - 6.5, 74, 9),
+  ...CAIRNS.flatMap(({ x, d }, i) => [...(i ? [at(x - 1.6, d - 2.2, 0.95)] : []), at(x - 1.02, d - 0.95, 0.84), at(x + 0.05, d + 0.72, 0.66), at(x + 0.8, d + 2.1, 1), at(x + 0.62, d + 3.5, i < 2 ? 1.25 : 0.9), ...(i < 2 ? [at(x - 0.35, d + 5, 1.2)] : [])]),
+  // lungo la salita cuce i sassi uno all'altro, rasente al terreno: così disegna il profilo del crinale
+  ...GEAR.flatMap(({ x, d }, i) => [at(x + 0.12, d + 0.42, 0.44), ...(i < COUNT - 1 ? [at(crest((d + GEAR[i + 1].d) / 2 + 0.2) + 0.92, (d + GEAR[i + 1].d) / 2 + 0.2, 0.62)] : [])]),
+  ...[56, 60, 64].map((d, i) => at(crest(d) + (i % 2 ? 1.25 : 0.6), d, 1 + i * 0.05)), at(crest(68) - 1.2, 68, 2.7), at(crest(71) - 3.4, 71, 4), at(crest(74) - 6.5, 74, 9),
 ];
 
 // quanto l'aereo sta avanti: cresce sempre, quindi rimpicciolisce sempre

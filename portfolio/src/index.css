@@ -169,6 +169,21 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
   .live .walk { max-width: none !important; } .live .walk article { align-self: end; gap: 5px; } .live .walk article > p { line-height: 1.4; }
 }
 
+/* salita: i nomi stanno sopra i sassi, il testo di quello che si ha davanti sta di lato */
+.live .chapter-body > .gear { max-width: none; }
+.gear ul { list-style: none; margin: 0; padding: 0; }
+.gear button { position: fixed; z-index: 2; left: 0; top: 0; min-height: 44px; border: 0; padding: 0 4px; background: none; color: var(--light); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; opacity: 0; pointer-events: none; isolation: isolate; touch-action: pan-y; }
+.gear button::before { content: ""; position: absolute; z-index: -1; inset: 5px -10px; border-radius: 99px; background: #0d0d12b8; transition: background-color .25s; }
+.gear button[data-on] { pointer-events: auto; }
+.gear button[aria-current] { color: var(--ink); } .gear button[aria-current]::before { background: var(--paper); }
+.gear button:focus-visible { outline: none; } .gear button:focus-visible::before { outline: 3px solid var(--light); outline-offset: 3px; }
+@media (hover: hover) { .gear button:not([aria-current]):hover::before { background: #0d0d12; } }
+@media (max-width: 859px) {
+  .live .chapter-body:has(.gear) > p { display: none; }
+  /* titolo su due righe: l'ombra in alto scende un po' di più, e si muove con lui */
+  .live .chapter-body:has(.gear)::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 290px; pointer-events: none; background: linear-gradient(transparent, #17140f66 90px, #17140f66 175px, transparent); }
+}
+
 /* notte: come i progetti, ma accanto ci sono lanterna e passaporto */
 .farewell { display: grid; gap: 14px; justify-items: start; }
 .address { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }

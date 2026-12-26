@@ -3,7 +3,8 @@ import { cairns } from '../engine/cairns';
 import { dayAt } from '../look/day';
 import { createRoute, scaleAt } from '../look/flight';
 import { create } from './ridge';
-import { CAIRNS, ROUTE, WORK, cairnProgress, eye, ground, look, pace, walk } from './ridge/place';
+import { trail } from '../engine/trail';
+import { CAIRNS, GEAR, ROUTE, WORK, cairnProgress, gearProgress, eye, ground, look, pace, walk } from './ridge/place';
 
 const wide = { at: 0.4, half: Math.tan(THREE.MathUtils.degToRad(19)) * 1.78, pitch: -0.12 };
 const camera = (p, o = wide) => { const c = new THREE.PerspectiveCamera(38, 1.78, 0.1, 200); eye(p, c.position); const a = look(p, c.position, o); c.rotation.set(a.y, a.x, 0, 'YXZ'); c.updateMatrixWorld(); return c; };
@@ -35,6 +36,12 @@ test('entra ed esce da sinistra, come nei luoghi vicini', () => {
 });
 test('il filo non entra mai nella roccia', () => ROUTE.forEach(([x, y, z]) => expect(y - ground(x, -z)).toBeGreaterThan(0.25)));
 
+test('dieci sassi lungo la salita, in ordine, sul bordo del sentiero e accanto al filo', () => {
+  expect(GEAR).toHaveLength(10); GEAR.forEach((g, i) => { if (i) { expect(g.d - GEAR[i - 1].d).toBeGreaterThan(1.8); expect(gearProgress(i)).toBeGreaterThan(gearProgress(i - 1)); } expect(g.d - walk(gearProgress(i))).toBeCloseTo(3.2, 1); });
+  const route = createRoute(ROUTE, 1400), q = new THREE.Vector3(); GEAR.forEach((g) => { let near = 9; for (let k = 0; k < 1; k += 0.0007) { route.at(k, q); near = Math.min(near, Math.hypot(q.x - g.x, q.z + g.d)); } expect(near).toBeLessThan(0.7); });
+  GEAR.forEach((g) => { const y = ground(g.x, g.d); [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].forEach(([a, b]) => expect(Math.abs(ground(g.x + a, g.d + b) - y)).toBeLessThan(0.16)); });
+});
+
 // ---- la scena intera
 const renderer = () => ({ compileAsync: async () => {}, setRenderTarget() {}, getRenderTarget: () => null, setScissor() {}, setScissorTest() {}, render() {}, clear() {}, getDrawingBufferSize: (v) => v.set(1440, 810) });
 describe('sassi', () => {
@@ -51,4 +58,14 @@ describe('sassi', () => {
     const v = seen(0); s.tap(-0.8, 0.8); s.tap(-0.3, -0.7); expect(cairns.value).toEqual([0, 0, 0]); for (let i = 0; i < 6; i++) s.tap(v.x, v.y); expect(cairns.value).toEqual([3, 0, 0]);
   });
   test('sul telefono ogni pila sta in mezzo allo schermo', () => { s.resize(390, 844); [0, 1, 2].forEach((i) => { const v = seen(i); expect(Math.abs(v.x)).toBeLessThan(0.3); expect(v.y).toBeGreaterThan(-0.25); expect(v.y).toBeLessThan(0.45); }); s.resize(1440, 810); });
+  test('ogni sasso, al suo turno, ha il nome ben visibile a destra dei testi; toccarlo lo sceglie', () => {
+    const seen = [], off = trail.onPick((i) => seen.push(i));
+    GEAR.forEach((_, i) => { step(gearProgress(i), 50); const m = trail.marks[i]; expect(m.alpha).toBeGreaterThan(0.95); expect(m.x).toBeGreaterThan(1440 * 0.5); expect(m.x).toBeLessThan(1440 * 0.85); expect(m.y).toBeGreaterThan(810 * 0.3); expect(m.y).toBeLessThan(810 * 0.85); s.tap((m.sx / 1440) * 2 - 1, 1 - (m.sy / 810) * 2); });
+    off(); expect(seen).toEqual(GEAR.map((_, i) => i));
+  });
+  test('i nomi in vista non si coprono mai, e sul sentiero non ce ne sono', () => {
+    for (const [w, h] of [[1440, 810], [390, 844]]) { s.resize(w, h); for (let p = WORK; p < 1; p += 0.01) { step(p, 60); const on = trail.marks.filter((m) => m.alpha > 0.5); on.forEach((a, i) => on.slice(i + 1).forEach((b) => expect(Math.abs(a.y - b.y) >= 44 || Math.abs(a.x - b.x) >= 130).toBe(true))); } }
+    s.resize(1440, 810); step(cairnProgress(1), 61); expect(trail.marks.every((m) => m.alpha === 0)).toBe(true);
+  });
+  test('sul telefono il sasso di turno resta tutto nello schermo', () => { s.resize(390, 844); GEAR.forEach((_, i) => { step(gearProgress(i), 70); const m = trail.marks[i]; expect(m.x).toBeGreaterThan(70); expect(m.x).toBeLessThan(320); expect(m.y).toBeGreaterThan(200); expect(m.y).toBeLessThan(560); }); s.resize(1440, 810); });
 });
