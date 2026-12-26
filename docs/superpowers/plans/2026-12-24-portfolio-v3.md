@@ -237,8 +237,8 @@ La bozza `bosco-raggi` è bocciata da Marco (forzata, scollegata). Non si porta 
 
 - [x] **Step 1:** I misuratori (`scripts/look-measure.mjs`, `npm run look`) falliscono se: la tinta media del filo esce da 350°-12° in una tappa; ai due lati di un cambio scena con velo 1 il colore medio differisce di oltre 3/255; il testo ha contrasto sotto 4,5:1.
 - [x] **Step 2:** (La cresta, quando si costruisce, deve far entrare e uscire l'aereo a sinistra.) Rendere leggibile il menu su computer sopra i cieli chiari (alba, progetti e tappe ancora senza scena: oggi 2,7-3,5:1). Rifinire i passaggi alba, bosco e lago: l'aereo entra nella foschia ed esce nella scena successiva dallo stesso lato dello schermo.
-- [ ] **Step 3:** `npm run look` senza errori; guardare l'immagine e correggere in `src/look/` ciò che stona.
-- [ ] **Step 4:** Commit `feat: connect scenes with matching light`. **Fermarsi: ok di Marco sulla coerenza.**
+- [x] **Step 3:** `npm run look` senza errori; guardare l'immagine e correggere in `src/look/` ciò che stona.
+- [x] **Step 4:** Commit `feat: connect scenes with matching light`. **Fermarsi: ok di Marco sulla coerenza.**
 
 ## Fase D: lago
 

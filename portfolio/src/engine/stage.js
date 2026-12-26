@@ -11,12 +11,12 @@ const webgl = (canvas) => new THREE.WebGLRenderer({ canvas, antialias: true, ste
 // Un solo canvas dietro ai testi. root contiene [data-back] (immagine ferma o cielo), canvas, [data-veil].
 // scenes = { nome: { still, open: () => import(...) } }; ogni scena segue il contratto create(ctx).
 export function createStage(root, { scenes, stages, onFail = () => {}, makeRenderer = webgl, measure = () => measureLayout(stages), scrollY = () => window.scrollY, manual = false }) {
-  const canvas = root.querySelector('canvas'), back = root.querySelector('[data-back]'), veil = root.querySelector('[data-veil]');
+  const canvas = root.querySelector('canvas'), back = root.querySelector('[data-back]'), veil = root.querySelector('[data-veil]'), bar = document.querySelector('.bar');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = new THREE.Vector2(), aim = new THREE.Vector2();
   const renderer = makeRenderer(canvas), small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const cast = createCast({ scenes, ctx: { renderer, small, reduced: calm.matches, base: import.meta.env.BASE_URL } });
-  let width = 1, height = 1, layout = null, stale = true, lost = false, cover = 1, last = 0, raf = 0, shown = '', drawn = '', ratio = 0, flow = 0;
+  let width = 1, height = 1, layout = null, stale = true, lost = false, cover = 1, last = 0, raf = 0, shown = '', drawn = '', tint = '', ratio = 0, flow = 0;
   const failed = new Set(), warm = new WeakSet();
   const quality = createQuality(2), stills = new Map();
   const stillReady = (url) => {
@@ -77,7 +77,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
     if (!ready || cover > 0) set(back, 'backgroundImage', still ? `url("${still}"), ${sky}` : sky);
     set(canvas, 'opacity', String(+(poster ? 1 - cover : 1).toFixed(3)));
     set(veil, 'backgroundColor', css(day.veil)); set(veil, 'opacity', String(+Math.max(at.veil, poster ? 0 : cover).toFixed(3)));
-    root.style.setProperty('--shade', css(day.shade));
+    const shade = css(day.shade); if (shade !== tint) { tint = shade; root.style.setProperty('--shade', shade); bar?.style.setProperty('--shade', shade); }   // anche il menu prende l'ombra dell'ora
     fadeTexts(layout);
     root.toggleAttribute('data-full', full.has(at.stage)); root.toggleAttribute('data-wide', wide.has(at.stage)); root.toggleAttribute('data-high', high.has(at.stage));
   }

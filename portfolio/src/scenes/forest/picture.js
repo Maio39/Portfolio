@@ -99,7 +99,8 @@ export function createPicture({ scene, camera, sun, small, fog, light, ntex }) {
   // dalla misura di lavoro ai pixel dello schermo: ingrandimento netto (bicubico) e contrasto fine sui dettagli
   const final = full(`varying vec2 u; uniform sampler2D a,gl; uniform vec2 ores; uniform float t; ${filmGLSL('.004')}
   void main(){ vec2 e=1./ores; vec4 q=texture2D(a,u); float know=(q.a+texture2D(a,u+vec2(1.5,.5)*e).a+texture2D(a,u+vec2(-.5,1.5)*e).a+texture2D(a,u+vec2(-1.5,-.5)*e).a+texture2D(a,u+vec2(.5,-1.5)*e).a)*.2, sure=smoothstep(2.,7.,know); vec3 c=q.rgb, n0=texture2D(a,u+vec2(0.,e.y)).rgb, n1=texture2D(a,u-vec2(0.,e.y)).rgb, n2=texture2D(a,u+vec2(e.x,0.)).rgb, n3=texture2D(a,u-vec2(e.x,0.)).rgb, lo=min(c,min(min(n0,n1),min(n2,n3))), hi=max(c,max(max(n0,n1),max(n2,n3))), room=(hi-lo)*.25;
-    c=clamp(c+(c-(n0+n1+n2+n3)*.25)*0.90*sure,lo-room,hi+room); c=mix((q.rgb*2.+n0+n1+n2+n3)/6.,c,smoothstep(.6,4.,know)); c=1.-(1.-clamp(c,0.,1.))*(1.-texture2D(gl,u).rgb*vec3(.26,.19,.10)); gl_FragColor=vec4(film(c,u,0.),1.); }`, { a: hview, gl: { value: glow[0].texture }, ores: T3.ores, t: time });
+    c=clamp(c+(c-(n0+n1+n2+n3)*.25)*0.90*sure,lo-room,hi+room); c=mix((q.rgb*2.+n0+n1+n2+n3)/6.,c,smoothstep(.6,4.,know)); c=1.-(1.-clamp(c,0.,1.))*(1.-texture2D(gl,u).rgb*vec3(.26,.19,.10)); c*=mix(vec3(1.),vec3(1.,.955,.895),smoothstep(.30,.90,dot(c,vec3(.3,.59,.11))));   // luci dorate come all'alba e al lago, non giallo-verdi
+    gl_FragColor=vec4(film(c,u,0.),1.); }`, { a: hview, gl: { value: glow[0].texture }, ores: T3.ores, t: time });
 
   const to = (r, t, s, c = flatCam) => { r.setRenderTarget(t); r.render(s, c); };
   const halton = (i, b) => { let f = 1, n = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; n += f * (i % b); } return n; },

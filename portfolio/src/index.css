@@ -67,9 +67,9 @@ p { margin: 0; max-width: 58ch; text-wrap: pretty; }
 /* ---------- menu ---------- */
 .skip { position: fixed; z-index: 30; left: 12px; top: -80px; padding: 12px 18px; background: var(--light); color: var(--ink); border-radius: 8px; }
 .skip:focus { top: 12px; }
-.bar { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--bar); box-sizing: border-box; padding: 0 var(--side); display: flex; align-items: center; gap: 8px clamp(14px, 2.2vw, 32px); background: linear-gradient(#14141ab8, #14141a00); }
+.bar { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--bar); box-sizing: border-box; padding: 0 var(--side); display: flex; align-items: center; gap: 8px clamp(14px, 2.2vw, 32px); --deep: color-mix(in srgb, var(--shade, #3a3a4a) 32%, #000); background: linear-gradient(color-mix(in srgb, var(--deep) 72%, transparent), transparent); }
 /* sui cieli chiari la sfumatura dietro al menu scende più in basso; nel bosco, il più chiaro, è piena */
-.bar:not(.on-paper, .open)::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -70%; pointer-events: none; background: linear-gradient(#170f08d9, #170f08a6 42%, #170f0800); opacity: 0; transition: opacity .5s; }
+.bar:not(.on-paper, .open)::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -70%; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--deep) 85%, transparent), color-mix(in srgb, var(--deep) 65%, transparent) 42%, transparent); opacity: 0; transition: opacity .5s; }
 @media (min-width: 860px) { html:has(.backdrop) .bar:not(.on-paper, .open)::before { opacity: .55; } }
 html:has(.backdrop[data-high]) .bar:not(.on-paper, .open)::before { opacity: 1; }
 .bar.on-paper { background: var(--paper); color: var(--ink); }
@@ -108,10 +108,10 @@ html:has(.backdrop[data-high]) .bar:not(.on-paper, .open)::before { opacity: 1; 
 .backdrop [data-back] { background-size: cover; background-position: center; }
 .backdrop.flat [data-back] { background-image: linear-gradient(#4a2c12, #2b2233); }
 /* ombra che tiene leggibili i testi, col colore delle ombre della scena */
-/* --low: testo in basso; --high: testo in alto, quando la parte bella è in basso (il lago) */
+/* --low: testo in basso; --high: testo in alto (bruno caldo: il viola della sera sul cielo dorato farebbe una macchia grigia), quando la parte bella è in basso (il lago) */
 @property --low { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --high { syntax: "<number>"; inherits: true; initial-value: 0; }
-.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); transition: --low .5s, --high .5s; background: linear-gradient(to top right, color-mix(in srgb, var(--deep) calc(94% * var(--low)), transparent), color-mix(in srgb, var(--deep) calc(72% * var(--low)), transparent) 30%, transparent 64%), radial-gradient(ellipse 41% 62% at 0 0, color-mix(in srgb, var(--deep) calc(94% * var(--high)), transparent), color-mix(in srgb, var(--deep) calc(86% * var(--high)), transparent) 45%, color-mix(in srgb, var(--deep) calc(70% * var(--high)), transparent) 70%, color-mix(in srgb, var(--deep) calc(48% * var(--high)), transparent) 88%, color-mix(in srgb, var(--deep) calc(18% * var(--high)), transparent) 103%, transparent 116%); }
+.scrim { --deep: color-mix(in srgb, var(--shade, #2b2233) 55%, #000); transition: --low .5s, --high .5s; background: linear-gradient(to top right, color-mix(in srgb, var(--deep) calc(94% * var(--low)), transparent), color-mix(in srgb, var(--deep) calc(72% * var(--low)), transparent) 30%, transparent 64%), radial-gradient(ellipse 46% 66% at 0 0, color-mix(in srgb, #21130b calc(92% * var(--high)), transparent) 0%, color-mix(in srgb, #21130b calc(86% * var(--high)), transparent) 40%, color-mix(in srgb, #21130b calc(70% * var(--high)), transparent) 60%, color-mix(in srgb, #21130b calc(46% * var(--high)), transparent) 76%, color-mix(in srgb, #21130b calc(20% * var(--high)), transparent) 90%, color-mix(in srgb, #21130b calc(5% * var(--high)), transparent) 102%, transparent 112%); }
 .backdrop[data-high] .scrim { --low: 0; --high: 1; }
 .scrim::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--deep) 5%, transparent 95%), linear-gradient(to right, var(--deep), transparent 78%); opacity: 0; transition: opacity .3s; }
 .backdrop[data-wide] .scrim::after { opacity: .8; }
@@ -123,7 +123,7 @@ html:has(.backdrop[data-high]) .bar:not(.on-paper, .open)::before { opacity: 1; 
   .scrim::before { content: ""; position: absolute; inset: 0; background: var(--deep); opacity: 0; transition: opacity .3s; }
   .backdrop[data-full] .scrim::before { opacity: .67; }
   /* testi lunghi che scorrono sotto il menu: il menu resta leggibile */
-  html:has(.backdrop[data-full]) .bar:not(.open) { background: linear-gradient(var(--night) 78%, transparent); }
+  html:has(.backdrop[data-full]) .bar:not(.open) { background: linear-gradient(var(--deep) 78%, transparent); }
 }
 .journey.live { position: relative; z-index: 1; background: none; }
 .live .chapter { display: block; padding: 0; min-height: calc(var(--length) * 100svh); }
