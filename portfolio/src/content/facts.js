@@ -29,7 +29,7 @@ export const facts = {
   ],
   trips: [],
   sports: [],
-  links: { email: null, linkedin: null, github: 'https://github.com/Maio39' },
+  links: { email: 'marco.maier@outlook.it', linkedin: 'https://www.linkedin.com/in/marco-maier-987254249', github: 'https://github.com/Maio39' },
 };
 
 export const activeLinks = (links) =>

@@ -248,6 +248,9 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
 @media (max-width: 859px) {
   .live .chapter-body:has(.certs) { align-content: space-between !important; padding-bottom: 24px; } .live .farewell > p:first-child { display: none; }
   .live .farewell { max-width: none; width: 100%; gap: 8px; }
+  /* contatti in una riga e copia come link: il passaporto e la lanterna restano liberi */
+  .live .farewell .actions { gap: 8px; } .live .farewell .actions .button { padding: 0 12px; font-size: .94rem; }
+  .live .address { gap: 0 14px; } .live .address .button { min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 4px; }
   .live .certs { gap: 4px; } .live .certs .links { grid-row: 1 / 2; } .live .certs h4 { font-size: 1rem; line-height: 1.25; } .live .certs-title { margin-top: 4px; }
   .live .certs li p { display: none; }
 }
