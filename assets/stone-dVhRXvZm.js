@@ -1,4 +1,4 @@
-import{L as $,N as W,F as A,D as C,h as Y}from"./thread-BUx4AzAw.js";import{m as H,M as G,d as K,b as N,V as j,J as B,W as U,C as J,S as Q,h as ee,ai as te,n as oe,a1 as ae,a2 as T,D as ie,g as ne,a3 as se}from"./pace-BCnt9sE7.js";const F=`uniform vec3 uGlow,uDusk,uGlowMid,uDuskMid,uZenith; uniform float uNight,uBreath;
+import{L as $,N as W,F as A,D as C,h as Y}from"./thread-B8mINb6A.js";import{m as H,M as G,d as K,b as N,V as j,J as B,W as U,C as J,S as Q,h as ee,ai as te,n as oe,a1 as ae,a2 as T,D as ie,g as ne,a3 as se}from"./pace-B41jV6rv.js";const F=`uniform vec3 uGlow,uDusk,uGlowMid,uDuskMid,uZenith; uniform float uNight,uBreath;
  vec3 sky(vec3 d,float soft){ float y=max(d.y,0.), c=max(dot(d,uSunDir),0.), az=.5+.5*dot(normalize(d.xz+1e-4),normalize(uSunDir.xz));
   vec3 k=mix(mix(uDusk,uGlow,pow(az,3.)),mix(uDuskMid,uGlowMid,az*az),smoothstep(.0,.16,y)); k=mix(k,uZenith,smoothstep(.05,.46,y));
   vec3 warm=uGlow*vec3(.91,1.05,1.), disc=uGlow*vec3(.91,1.38,1.75); k+=warm*(pow(c,8.)*.32+pow(c,60.)*.55)*(1.+.55*uBreath);
