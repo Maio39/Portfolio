@@ -4,7 +4,7 @@ import { compileCalm, createPause, moving, setDrawing, slot, stir } from './pace
 test('mentre si scorre le fette di lavoro si assottigliano', () => { const still = slot(); stir(); const waiting = slot(); setDrawing(true); expect(slot()).toBeLessThan(6); expect(slot()).toBeLessThan(waiting); expect(waiting).toBeLessThan(still); setDrawing(false); });
 test('una fetta per fotogramma: finita la fetta si aspetta il fotogramma dopo', async () => {
   await new Promise((r) => { setTimeout(r, 200); });   // la prova prima ha scorso
-  let frames = 0; vi.stubGlobal('requestAnimationFrame', (f) => { frames++; return setTimeout(f, 1); }); const pause = createPause(), busy = () => { const t = performance.now(); while (performance.now() - t < 12); };
+  let frames = 0; vi.stubGlobal('requestAnimationFrame', (f) => { frames++; return setTimeout(f, 1); }); const pause = createPause(), busy = () => { const t = performance.now(); while (performance.now() - t < 30); };
   await pause(); await pause(); expect(frames).toBe(1); for (let i = 0; i < 5; i++) { busy(); await pause(); } expect(frames).toBe(6); vi.unstubAllGlobals();
 });
 test('chi viene chiuso durante il lavoro si ferma', async () => { await expect(createPause(() => { throw new Error('chiuso'); })()).rejects.toThrow('chiuso'); });

@@ -66,6 +66,8 @@ test('la qualità non fa avanti e indietro', () => {
   expect(q.dpr).toBeLessThanOrEqual(1.4); expect(changes).toBeLessThan(8);
 });
 
+// ogni prova comincia da fermi: lo scorrimento di quella prima non conta
+const clock = performance.now.bind(performance); let ahead = 0; performance.now = () => clock() + ahead; beforeEach(() => { ahead += 1000; });
 const setup = (over) => {
   document.body.innerHTML = `<div id="r"><div data-back></div><canvas></canvas><div data-veil></div></div><main>${list.map((s) => `<section id="${s.id}"><div class="chapter-body"></div></section>`).join('')}</main>`;
   const s = stock(over), root = document.getElementById('r'), canvas = root.querySelector('canvas'), onFail = vi.fn(), draws = [];
@@ -156,4 +158,27 @@ test('con "riduci movimento" si ridisegna finché la scena non è nitida, poi ba
   vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true, addEventListener() {}, removeEventListener() {} });
   const s = setup(), open = s.scenes.dawn.open; let n = 0; s.scenes.dawn.open = async () => { const m = await open(); return { create: (c) => Object.defineProperty(Object.assign(m.create(c), { render() { n++; } }), 'busy', { get: () => n < 5 }) }; };
   s.stage.frame(0); await settle(); for (let t = 16; t < 400; t += 16) s.stage.frame(t); expect(n).toBe(5); vi.restoreAllMocks();
+});
+
+test('mentre si legge la prima tappa si preparano tutte le scene, prima quella in vista, e nessuna si ricarica più', async () => {
+  const s = setup(), log = []; let t = 0;
+  for (const k of Object.keys(s.scenes)) s.scenes[k].open = async () => ({ create: () => ({ load: async () => { log.push(k); }, resize() {}, update() {}, render() {}, sleep() { log.push(`riposa ${k}`); }, dispose() {} }) });
+  for (; t < 1200; t += 16) { s.stage.frame(t); await settle(); }
+  const names = [...new Set(list.map((x) => x.scene))].filter((k) => s.scenes[k]); expect(log[0]).toBe('dawn'); expect([...log].sort()).toEqual([...names].sort());
+  for (const id of ['bosco', 'alba']) { s.to(row(id).top + 10); for (let i = 0; i < 60; i++, t += 16) { s.stage.frame(t); await settle(); } }
+  expect(log).toHaveLength(names.length);
+});
+test('dopo un blocco della scheda grafica si tiene in memoria solo il minimo', async () => {
+  const s = stock(), cast = createCast({ scenes: s.scenes, ctx: {}, all: Object.keys(s.scenes) });
+  cast.want('dawn', 'forest', 0); await settle(); cast.want('dawn', 'forest', 200, true); await settle(); expect(s.alive.size).toBe(Object.keys(s.scenes).length);
+  cast.clear(); cast.spare(); cast.want('dawn', 'forest', 400); await settle(); cast.want('dawn', 'forest', 600); await settle(); expect(s.alive.size).toBe(2);
+});
+test('passando a una scena già preparata non c’è attesa: niente velo e niente immagine ferma', async () => {
+  const s = setup(); for (const k of Object.keys(s.scenes)) s.scenes[k].open = async () => ({ create: () => ({ load: async () => {}, resize() {}, update() {}, render() {}, sleep() {}, dispose() {} }) });
+  let t = 0; for (; t < 1600; t += 16) { s.stage.frame(t); await settle(); }
+  const end = row('bosco').top + 900; for (let y = 0; y <= end; y += 60, t += 16) { s.to(y); s.stage.frame(t); await settle(); expect([y, s.canvas.style.visibility, +s.canvas.style.opacity]).toEqual([y, 'visible', 1]); }
+});
+test('anche saltando di colpo a una scena pronta non torna l’immagine ferma', async () => {
+  const s = setup(); let t = 0; for (; t < 1600; t += 16) { s.stage.frame(t); await settle(); }
+  s.to(row('bosco').top + 900); s.stage.frame(t); expect([s.canvas.style.visibility, +s.canvas.style.opacity, s.veil()]).toEqual(['visible', 1, 0]);
 });

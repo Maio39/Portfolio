@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { decode } from './decode';
 import { createHelper } from './helper';
-import { nextFrame, rest } from './pace';
+import { nextFrame, rest, turn } from './pace';
 
 const PIECE = 1.5e6, ask = createHelper(() => new Worker(new URL('./decode.worker.js', import.meta.url), { type: 'module' }));
 // how: { flip, mono: un solo canale, cut: ritaglio con trasparenza }
@@ -48,7 +48,7 @@ export function* upload(r, t) {
 // Carica senza fretta: due passi per fotogramma, uno solo per le foto pesanti, mai due foto insieme.
 export async function send(r, t) {
   await t.userData.here; const heavy = t.colorSpace === THREE.SRGBColorSpace; await rest();
-  let n = 0; for (const it = upload(r, t); !it.next().done;) if (heavy || ++n % 2 === 0) { await nextFrame(); await rest(); }
+  let n = 0; for (const it = upload(r, t); !it.next().done;) if (heavy || ++n % 2 === 0) await turn();
   await nextFrame();
   return t;
 }

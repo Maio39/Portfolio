@@ -21,8 +21,10 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = new THREE.Vector2(), aim = new THREE.Vector2();
   const renderer = makeRenderer(canvas), small = Math.min(window.innerWidth, window.innerHeight) < 600;
-  const cast = createCast({ scenes, ctx: { renderer, small, reduced: calm.matches, base: import.meta.env.BASE_URL } });
-  let width = 1, height = 1, layout = null, stale = true, lost = false, cover = 1, last = 0, raf = 0, shown = '', drawn = '', tint = '', ratio = 0, flow = 0, seen = null;
+  // chi ha poca memoria o risparmia dati tiene pronte solo la scena in vista e la vicina
+  const thrifty = navigator.connection?.saveData || navigator.deviceMemory < 4, all = thrifty ? null : [...new Set(stages.map((s) => s.scene))].filter((n) => scenes[n]);
+  const cast = createCast({ all, scenes, ctx: { renderer, small, reduced: calm.matches, base: import.meta.env.BASE_URL } });
+  let width = 1, height = 1, layout = null, stale = true, lost = false, cover = 1, last = 0, raf = 0, shown = '', drawn = '', tint = '', ratio = 0, flow = 0, seen = null, marked = false;
   const failed = new Set(), warm = new WeakSet();
   const quality = createQuality(2), stills = new Map();
   const stillReady = (url) => {
@@ -57,10 +59,12 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
     const y = scrollY(); if (y !== seen) { if (seen !== null) stir(); seen = y; }
     const at = locate(y, layout), day = dayAt(at.stage, at.local, stages), reduced = calm.matches;
     const near = nearScene(at), e0 = lost ? null : cast.get(at.scene), done = e0?.state === 'failed' || (e0?.state === 'ready' && (!e0.scene.warm || warm.has(e0.scene)));
-    if (!lost) cast.want(at.scene, done && !moving() ? near : null, now);   // la prossima scena aspetta che questa sia finita e che non si stia scorrendo
+    if (!lost) { const free = done && !moving(); cast.want(at.scene, free ? near : null, now, free); }   // le altre scene aspettano che questa sia finita e che non si stia scorrendo
     const e = lost ? null : cast.get(at.scene);
     // chi è pronto ma non ancora in vista si prepara un pezzo per volta; poi il disegno vero copre tutto
-    if (!lost && !moving()) cast.each((s) => { if (s.warm && !warm.has(s) && (s !== e?.scene || cover === 1)) { if (s.warm(renderer)) warm.add(s); drawn = ''; } });
+    let one = true;   // una scena per fotogramma
+    if (!lost && !moving()) cast.each((s) => { if (one && s.warm && !warm.has(s) && (s !== e?.scene || cover === 1)) { one = false; if (s.warm(renderer)) warm.add(s); drawn = ''; } });
+    if (all && !marked && all.every((n) => { const x = cast.get(n); return x?.state === 'failed' || (x?.state === 'ready' && (!x.scene.warm || warm.has(x.scene))); })) { marked = true; performance.mark('scene pronte'); }   // serve a misurare l'attesa
     let ready = e?.state === 'ready' && (!e.scene.warm || warm.has(e.scene));
 
     setDrawing(ready);
@@ -73,7 +77,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
       const p = reduced ? (s.span[0] + s.span[1]) / 2 : flow, key = `${at.scene} ${p} ${dpr} ${breath.value} ${focus.value} ${cairns.value}`;
       if (!reduced || drawn !== key || e.scene.busy) {   // con "riduci movimento" si disegna solo quando cambia tappa (o finché la scena non è nitida)
         try {
-          if (ratio !== dpr) { ratio = dpr; renderer.setPixelRatio(dpr); renderer.setSize(width, height, false); }
+          if (ratio !== dpr) { ratio = dpr; renderer.setPixelRatio(dpr); }   // ridimensiona già da sé: farlo due volte costa uno scatto
           e.scene.update({ p, dt, time: reduced ? 0 : now / 1000, pointer: reduced ? pointer.set(0, 0) : pointer, reduced, breath: breath.value, day: reduced ? dayAt(at.stage, 0.5, stages) : day });
           e.scene.render(renderer); drawn = key;
         } catch (error) { e.error = error; cast.fail(at.scene); ready = false; }
@@ -87,7 +91,8 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
 
     // cover: velo dell'attesa. Pieno subito se la scena non c'è, poi si scioglie in mezzo secondo.
     const settled = lost || ready || e?.state === 'failed';
-    if (!settled || (shown && shown !== at.scene && at.veil < 1 && cover < 1)) cover = 1; else cover = Math.max(0, cover - dt / 0.5);
+    // Se la scena nuova è già sveglia si passa subito: coprirla con l'immagine ferma sembrerebbe un blocco.
+    if (!settled) cover = 1; else cover = Math.max(0, cover - dt / 0.5);
     if (settled) shown = at.scene;
     if (ready && cover === 0 && !reduced) quality.frame(ms); else quality.pause();
 
@@ -138,7 +143,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   on(window, 'pointerdown', (e) => { if (e.pointerType === 'touch') finger = [e.clientX, e.clientY]; else tap(e); }, { passive: true });
   on(window, 'pointerup', (e) => { if (finger && Math.hypot(e.clientX - finger[0], e.clientY - finger[1]) < 10) tap(e); finger = null; }, { passive: true });
   on(window, 'pointercancel', () => { finger = null; }, { passive: true });
-  on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); lost = true; cast.clear(); onFail('lost', undefined); });
+  on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); lost = true; cast.clear(); cast.spare(); onFail('lost', undefined); });
   on(canvas, 'webglcontextrestored', () => { lost = false; cover = 1; stale = true; });
   const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refresh);
   const swap = new MutationObserver(refresh);   // la salita passa dall'elenco ai sassi quando la scena è pronta

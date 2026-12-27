@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { DONE_GLSL, FILM_GLSL, LAMP_GLSL, LIGHT_GLSL } from './film';
-import { compileCalm, nextFrame } from './pace';
+import { compileCalm, turn } from './pace';
 import { SKY_GLSL } from './sky';
 
 // La pietra comune a cresta, isole, meditazione e notte: trama minerale, forma, pile in equilibrio.
@@ -49,7 +49,7 @@ export async function bakeStone(renderer, size) {
     quad.material = new THREE.ShaderMaterial({ depthTest: false, uniforms, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader });
     await compileCalm(renderer, scene, eye, { to });
     // a fette, una per fotogramma: tutta insieme terrebbe occupata la scheda grafica per un decimo di secondo
-    for (let i = 0, tall = size / SLICES; i < SLICES; i++) { to.scissor.set(0, i * tall, size, tall); to.scissorTest = true; renderer.setRenderTarget(to); renderer.render(scene, eye); renderer.setRenderTarget(null); await nextFrame(); }
+    for (let i = 0, tall = size / SLICES; i < SLICES; i++) { to.scissor.set(0, i * tall, size, tall); to.scissorTest = true; renderer.setRenderTarget(to); renderer.render(scene, eye); renderer.setRenderTarget(null); await turn(); }
     to.scissorTest = false; quad.material.dispose();
   }
   quad.geometry.dispose();

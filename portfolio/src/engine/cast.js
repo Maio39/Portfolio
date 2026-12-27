@@ -1,8 +1,9 @@
-// Le scene vive: quella in vista e al massimo una vicina. Le altre liberano la memoria.
+// Le scene vive. Con abbastanza memoria (all) si preparano tutte e restano sveglie: nessun passaggio deve ricaricare.
+// Altrimenti solo quella in vista e una vicina.
 // Chi ha sleep() libera solo il pesante (immagini) e resta pronta: ricrearla bloccherebbe la pagina.
-export function createCast({ scenes, ctx, delay = 120 }) {
+export function createCast({ scenes, ctx, delay = 120, all = null }) {
   const live = new Map(), resting = new Map();
-  let current = null, since = 0;
+  let current = null, since = 0, roomy = !!all;
 
   const retire = (name, e) => {
     if (e.scene?.sleep && e.state !== 'failed' && !e.final) { e.scene.sleep(); resting.set(name, e.scene); } else e.scene?.dispose();
@@ -25,8 +26,14 @@ export function createCast({ scenes, ctx, delay = 120 }) {
 
   return {
     get: (name) => live.get(name),
-    want(name, near, now) {
+    // free: chi legge è fermo e la scena in vista è pronta, si può pensare alle altre
+    want(name, near, now, free = false) {
       if (name !== current) { current = name; since = now; }
+      if (roomy) {   // prima quella in vista, poi tutte le altre
+        if (!live.has(name)) open(name);
+        else if (free) all.forEach((n) => { if (!live.has(n)) open(n); });
+        return;
+      }
       if (!live.has(name)) {
         if (live.size && now - since < delay) return;
         [...live.keys()].forEach((k) => { if (k !== near) drop(k); });
@@ -38,6 +45,8 @@ export function createCast({ scenes, ctx, delay = 120 }) {
     },
     fail(name) { const e = live.get(name); if (e && e.state === 'ready') { e.scene?.dispose(); e.scene = null; e.state = 'failed'; } },
     each(fn) { live.forEach((e) => { if (e.state === 'ready') fn(e.scene); }); },
+    // la scheda grafica si è arresa: da qui in poi si tiene in memoria il minimo
+    spare() { roomy = false; },
     clear() { live.forEach((e) => { e.final = true; }); [...live.keys()].forEach(drop); resting.forEach((s) => s.dispose()); resting.clear(); },
   };
 }
