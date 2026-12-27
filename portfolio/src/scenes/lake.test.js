@@ -3,7 +3,7 @@ import { STAGES } from '../content/stages';
 import { dayAt } from '../look/day';
 import { create, FLIGHT } from './lake';
 
-const renderer = () => ({ compileAsync: async () => {}, setRenderTarget() {}, getRenderTarget: () => null, setScissor() {}, setScissorTest() {}, render: vi.fn(), clear() {}, getDrawingBufferSize: (v) => v.set(1440, 810) });
+const renderer = () => ({ compile() {}, setRenderTarget() {}, getRenderTarget: () => null, setScissor() {}, setScissorTest() {}, render: vi.fn(), clear() {}, getDrawingBufferSize: (v) => v.set(1440, 810) });
 const pointer = new THREE.Vector2();
 const make = async (over) => { const r = renderer(), s = create({ renderer: r, small: true, reduced: false, base: '/', ...over }); await s.load(); s.resize(1440, 810); return [s, r]; };
 const step = (s, p, o = {}) => s.update({ p, dt: 0.016, time: 0, pointer, reduced: false, day: dayAt('meditazione', (p - 0.4) / 0.4), breath: 0, ...o });

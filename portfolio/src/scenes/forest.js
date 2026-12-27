@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { createLight, dayAt, setLight } from '../look/day';
 import { createRoute } from '../look/flight';
 import { createPlane } from '../look/plane';
+import { compileCalm, createPause, settle, slot } from '../look/pace';
+import { send, upload } from '../look/pixels';
 import { createThread } from '../look/thread';
 import BEASTS_LARGE from './forest/beasts-large.json';
 import BEASTS_SMALL from './forest/beasts-small.json';
 import { createBeasts, createBodies, flockMat } from './forest/beasts';
-import { createMat, createModels, noiseTexture, relief, texture, unzip, upload } from './forest/kit';
+import { createMat, createModels, noiseTexture, relief, texture, unzip } from './forest/kit';
 import { WIND, createBirds, createLeaves, createTouch } from './forest/life';
 import MODELS_LARGE from './forest/models-large.json';
 import MODELS_SMALL from './forest/models-small.json';
@@ -20,7 +22,7 @@ const IMAGES = ['mud', 'leaves', 'bark', 'pine', 'root', 'rock', 'stump', 'log',
 const HEIGHTS = ['mud_h', 'leaves_h', 'bark_h', 'pine_h'], SKINS = ['elk', 'fox', 'robin', 'sparrow'], FLOCKS = [0.10, 0.36, 0.62, 0.86], AHEAD = [0.36, 0.86];
 export const FILES = (small) => [...HEIGHTS.map((k) => `${k}.avif`), ...['models.bin', 'beasts.bin', ...[...IMAGES, ...SKINS].map((k) => `${k}.avif`)].map((f) => `${small ? 'small' : 'large'}/${f}`)];
 // Pixel disegnati per fotogramma, e pixel dello schermo ricostruiti sommando i fotogrammi.
-const DRAWN = (small) => (small ? 1.0e6 : 2.1e6), SHOWN = (small) => (small ? 2.4e6 : 5.4e6), SETTLED = 28;
+const DRAWN = (small) => (small ? 1.0e6 : 2.1e6), SHOWN = (small) => (small ? 2.4e6 : 5.4e6), SETTLED = 28, DRAW = 'disegno';
 
 export function create({ renderer, small, reduced: calm = false, base }) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.08, 150), dir = `${base}scenes/forest/`; scene.matrixWorldAutoUpdate = false;
@@ -44,7 +46,7 @@ export function create({ renderer, small, reduced: calm = false, base }) {
     seen = new THREE.Vector2(),
     area = new THREE.Vector2(),
     size = new THREE.Vector2();
-  let gone = false, woods = null, birds, leaves, touch, zoo, work = null, breather = 0, oldp = 0, shots = 0, still = null, wide = 1, high = 1, sized = '';
+  let gone = false, woods = null, birds, leaves, touch, zoo, work = null, oldp = 0, shots = 0, still = null, wide = 1, high = 1, sized = '';
 
   // le altre scene non usano le ombre di Three.js: si accendono solo mentre si disegna il bosco
   const withShadows = (fn) => {
@@ -53,10 +55,7 @@ export function create({ renderer, small, reduced: calm = false, base }) {
     try { return fn(); } finally { [s.enabled, s.type, s.autoUpdate] = old; renderer.setRenderTarget(screen); }
   };
   // costruendo, ogni pochi millisecondi si lascia spazio alla pagina
-  const pause = async () => {
-    if (performance.now() - breather > 8) { await new Promise((r) => { setTimeout(r); }); breather = performance.now(); }
-    if (gone) throw new Error('bosco chiuso durante il caricamento');
-  };
+  const pause = createPause(() => { if (gone) throw new Error('bosco chiuso durante il caricamento'); });
   // W x H: quanto si disegna; il resto della definizione arriva dalla somma dei fotogrammi
   const measure = (o) => {
     const key = `${o.x} ${o.y}`; if (key === sized) return; sized = key; shots = 0;
@@ -77,9 +76,10 @@ export function create({ renderer, small, reduced: calm = false, base }) {
   };
   const paint = (r) => picture.render(r, plane.object.position, zoo.hops);
 
-  // Tutto ciò che la prima volta è lento, un pezzo per fotogramma: immagini, forme, ombre, luce, passaggi finali.
+  // Tutto ciò che la prima volta è lento, a pezzi: immagini, forme, ombre, luce, passaggi finali.
+  // DRAW: ha dato lavoro alla scheda grafica, per questo fotogramma basta così (il tempo speso qui non lo direbbe).
   function* prepare(r) {
-    for (const t of maps) { yield* upload(r, t); yield; }
+    for (const t of maps) if (!t.userData.here) { yield* upload(r, t); yield; }   // le foto ci sono già
     if (!sized) { r.getSize(size); api.resize(size.x, size.y); measure(size.multiplyScalar(api.maxDpr).floor()); }
     const { target } = picture, all = scene.children.filter((o) => o.isMesh), was = all.map((o) => [o, o.visible, o.count]);
     target.scissor.set(0, 0, 1, 1); target.scissorTest = true;
@@ -91,12 +91,12 @@ export function create({ renderer, small, reduced: calm = false, base }) {
         if (o.isInstancedMesh) o.count = Math.max(1, o.count);
         load += 1500 + o.geometry.attributes.position.count;
       }
-      r.setRenderTarget(target); r.render(scene, camera); yield;
+      r.setRenderTarget(target); r.render(scene, camera); yield DRAW;
     }
     was.forEach(([o, visible, count]) => { o.visible = visible; if (o.isInstancedMesh) o.count = count; });
     place(0, 0.016, 0); woods.showAll(); r.shadowMap.needsUpdate = true; r.setRenderTarget(target); r.render(scene, camera); r.shadowMap.needsUpdate = false;
-    target.scissor.set(0, 0, target.width, target.height); target.scissorTest = false; yield;
-    for (const step of picture.bakeSteps(r)) { step(); yield; }
+    target.scissor.set(0, 0, target.width, target.height); target.scissorTest = false; yield DRAW;
+    for (const step of picture.bakeSteps(r)) { step(); yield DRAW; }
     place(0, 0.016, 0); paint(r); oldp = 0; picture.restart();
   }
 
@@ -110,11 +110,12 @@ export function create({ renderer, small, reduced: calm = false, base }) {
     async load() {
       if (woods) return;
       const at = `${dir}${small ? 'small' : 'large'}/`, X = {}, skins = {}, repeats = (k) => !['fern', 'moss', 'twig'].includes(k), hold = (t) => { if (gone) t.dispose(); maps.push(t); return t; };
-      const [heights, models, herd] = await Promise.all([
-        Promise.all(HEIGHTS.map((k) => relief(`${dir}${k}.avif`))), unzip(`${at}models.bin`), unzip(`${at}beasts.bin`),
-        ...IMAGES.map(async (k) => { X[k] = hold(await texture(`${at}${k}.avif`, { srgb: !k.endsWith('_n'), repeat: repeats(k), small })); }),
-        ...SKINS.map(async (k) => { skins[k] = hold(await texture(`${at}${k}.avif`, { srgb: true, repeat: false, small })); }),
-      ]);
+      // prima ciò che serve alle forme; le foto arrivano intanto, una dopo l'altra, e si aspettano solo alla fine
+      const shapes = Promise.all([unzip(`${at}models.bin`), unzip(`${at}beasts.bin`), ...HEIGHTS.map((k) => relief(`${dir}${k}.avif`))]);
+      IMAGES.forEach((k) => { X[k] = hold(texture(`${at}${k}.avif`, { srgb: !k.endsWith('_n'), repeat: repeats(k), small })); });
+      SKINS.forEach((k) => { skins[k] = hold(texture(`${at}${k}.avif`, { srgb: true, repeat: false, small })); });
+      const photos = (async () => { const calm = performance.now() + 6000, heavy = (t) => +(t.colorSpace === THREE.SRGBColorSpace); for (const t of [...Object.values(X), ...Object.values(skins)].sort((a, b) => heavy(a) - heavy(b))) { if (gone) return; await send(renderer, t, calm); } })(); photos.catch(() => {});
+      const [models, herd, ...heights] = await shapes;
       await pause();
       const bodies = await createBodies(small ? BEASTS_SMALL : BEASTS_LARGE, herd, skins, pause); Object.values(bodies).forEach((b) => maps.push(b.modes)); await pause();
       const [mudH, litter, barkH, pineH] = heights, mat = createMat({ fog, flyer, ntex }), flock = flockMat(mat, bodies.sparrow); maps.push(flock.userData.beats);
@@ -125,25 +126,19 @@ export function create({ renderer, small, reduced: calm = false, base }) {
       touch = createTouch({ camera, calm, birds });
       scene.add(birds.object, leaves.object); zoo = createBeasts({ mat, bodies, scene, shade: shade.value, perches: grown.perches, calm }); await pause();
       scene.updateMatrixWorld(true); await pause();
-      // un materiale per volta: compilarli tutti insieme fermerebbe la pagina
-      const one = new Map(); scene.traverse((o) => { if (o.isMesh) one.set(`${o.material.uuid} ${o.isInstancedMesh}`, o); });
-      for (const [what, view, stage, to = picture.target] of [...[...one.values()].map((o) => [o, camera, scene]), ...picture.passes()]) {
-        withShadows(() => { renderer.setRenderTarget(to); renderer.compile(what, view, stage); });
-        await pause();
-      }
-      await withShadows(() => { renderer.setRenderTarget(picture.target); return renderer.compileAsync(scene, camera); });
-      for (const [q, view, , to] of picture.passes()) await withShadows(() => { renderer.setRenderTarget(to); return renderer.compileAsync(q, view); });
+      const how = { pause, around: withShadows, wait: false }, programs = await compileCalm(renderer, scene, camera, { ...how, to: picture.target });
+      for (const [q, view, , to] of picture.passes()) (await compileCalm(renderer, q, view, { ...how, to })).forEach((x) => programs.add(x));
+      await photos; await settle(programs, pause);
       if (gone) throw new Error('bosco chiuso durante il caricamento'); woods = grown;
     },
     resize(w, h) {
       wide = w; high = h; api.maxDpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(SHOWN(small) / (w * h)));
       camera.aspect = w / h; camera.fov = w > h ? 42 : 50; camera.updateProjectionMatrix();
     },
-    // hurry: chi guarda sta aspettando proprio questa scena, quindi si procede più in fretta
-    warm(r, hurry) {
+    warm(r) {
       work ??= prepare(r);
-      const end = performance.now() + (hurry ? 24 : 0);
-      return withShadows(() => { let done; do done = work.next().done; while (!done && performance.now() < end); return done; });
+      const end = performance.now() + slot();
+      return withShadows(() => { let s; do s = work.next(); while (!s.done && s.value !== DRAW && performance.now() < end); return s.done; });
     },
     // un clic o un tocco fermo alza una folata: foglie in aria, uccelli in fuga
     tap(x, y) { touch?.gust(x, y); },

@@ -2,16 +2,17 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import * as THREE from 'three';
 import { STAGES } from '../content/stages';
 import { dayAt } from '../look/day';
+import { FakeSheet, fakeGpu } from '../look/fake';
 import { create, FILES } from './dawn';
 
 const dir = 'public/scenes/dawn/', size = (names) => names.reduce((n, f) => n + statSync(dir + f).size, 0), day = dayAt('alba', 0.5, STAGES);
 let asked;
-const renderer = () => ({ compileAsync: async () => {}, initTexture() {}, setRenderTarget() {}, getRenderTarget: () => null, render: vi.fn(), getDrawingBufferSize: (v) => v.set(1440, 810), getPixelRatio: () => 1 });
+const renderer = () => ({ compile() {}, ...fakeGpu(), setRenderTarget() {}, getRenderTarget: () => null, render: vi.fn(), getDrawingBufferSize: (v) => v.set(1440, 810), getPixelRatio: () => 1 });
 const ctx = (over) => ({ renderer: renderer(), small: false, reduced: false, base: '/Portfolio/', ...over });
 beforeEach(() => {
   asked = [];
   vi.stubGlobal('fetch', async (u) => { asked.push(u); const b = readFileSync(dir + u.split('/').pop()); return { ok: true, blob: async () => b, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) }; });
-  vi.stubGlobal('createImageBitmap', async () => ({ width: 2, height: 2, close() {} }));
+  vi.stubGlobal('createImageBitmap', async () => ({ width: 2, height: 2, close() {} })); vi.stubGlobal('OffscreenCanvas', FakeSheet);
 });
 afterEach(() => vi.unstubAllGlobals());
 

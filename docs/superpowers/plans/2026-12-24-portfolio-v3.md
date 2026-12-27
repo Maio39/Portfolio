@@ -312,7 +312,7 @@ Si esegue solo con almeno tre viaggi in `facts.trips`; altrimenti si salta e la 
 
 ### Task 17: Pubblicazione
 
-- [ ] **Step 1:** `npm test && npm run budget && npm run look && npm run build` senza errori; `git grep -nEi "maierp|adrian|deepl|k9000" -- portfolio/src portfolio/public portfolio/index.html` non trova nulla, tranne il test dei residui.
+- [x] **Step 1:** `npm test && npm run budget && npm run look && npm run build` senza errori; `git grep -nEi "maierp|adrian|deepl|k9000" -- portfolio/src portfolio/public portfolio/index.html` non trova nulla, tranne il test dei residui.
 - [ ] **Step 2:** Mostrare a Marco la versione finale e chiedere **due conferme distinte**: inviare `v3.0` a GitHub; pubblicare con `npm run deploy`.
 - [ ] **Step 3:** Dopo la pubblicazione provare il sito online su computer e telefono: tutte le tappe, i link diretti e i contatti. Per tornare indietro: `npm run deploy` dalla `v1.3`.
 - [ ] **Step 4:** Chiedere conferma, a parte, per eliminare `v2.1_globe` da GitHub (contiene un commit unico, `9bc3787`; non si recupera facilmente).

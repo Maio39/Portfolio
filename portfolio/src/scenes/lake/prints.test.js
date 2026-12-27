@@ -1,16 +1,17 @@
 import * as THREE from 'three';
 import { focus } from '../../engine/focus';
+import { FakeSheet, fakeGpu } from '../../look/fake';
 import { dayAt } from '../../look/day';
 import { create } from '../lake';
 
-const renderer = () => ({ compileAsync: async () => {}, setRenderTarget() {}, getRenderTarget: () => null, setScissor() {}, setScissorTest() {}, render() {}, clear() {}, initTexture() {}, getDrawingBufferSize: (v) => v.set(1440, 810) });
+const renderer = () => ({ compile() {}, setRenderTarget() {}, getRenderTarget: () => null, setScissor() {}, setScissorTest() {}, render() {}, clear() {}, ...fakeGpu(), getDrawingBufferSize: (v) => v.set(1440, 810) });
 const pointer = new THREE.Vector2();
 let s;
 const step = (p, o = {}) => s.update({ p, dt: 0.05, time: 0, pointer, reduced: false, day: dayAt('progetti', 0.5), breath: 0, ...o });
 const make = async (w = 1440, h = 810, reduced = false) => { s = create({ renderer: renderer(), small: true, reduced, base: '/' }); await s.load(); s.resize(w, h); };
 const seen = (i) => { const c = s.prints.sheets[i], v = new THREE.Vector3(0, -c.h / 2, 0).applyMatrix4(c.swing.matrixWorld); return { d: v.distanceTo(s.camera.position), at: v.clone().project(s.camera) }; };
 
-beforeEach(() => { focus.set(null); vi.stubGlobal('fetch', async () => ({ ok: true, blob: async () => ({}) })); vi.stubGlobal('createImageBitmap', async () => ({ width: 16, height: 10, close() {} })); });
+beforeEach(() => { focus.set(null); vi.stubGlobal('fetch', async () => ({ ok: true, blob: async () => ({}) })); vi.stubGlobal('createImageBitmap', async () => ({ width: 16, height: 10, close() {} })); vi.stubGlobal('OffscreenCanvas', FakeSheet); });
 afterEach(() => { s.dispose(); vi.unstubAllGlobals(); focus.set(null); });
 
 test('Lollo sta in primo piano, Casa del Pane più lontano', async () => {

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import * as THREE from 'three';
 import { STAGES } from '../content/stages';
+import { FakeSheet, fakeGpu } from '../look/fake';
 import { createRoute } from '../look/flight';
 import { create, FILES } from './forest';
 import { ROUTE, eye, pace, plant } from './forest/place';
@@ -8,7 +9,7 @@ import { ROUTE, eye, pace, plant } from './forest/place';
 const dir = 'public/scenes/forest/', size = (names) => names.reduce((n, f) => n + statSync(dir + f).size, 0), pointer = new THREE.Vector2();
 let asked;
 const renderer = () => ({
-  shadowMap: { enabled: false, type: THREE.PCFShadowMap, autoUpdate: true }, compile() {}, compileAsync: async () => {}, initTexture() {}, getContext: () => new Proxy({}, { get: () => () => {} }), state: { bindTexture() {}, unbindTexture() {} }, properties: { get: () => ({}) }, setRenderTarget() {}, getRenderTarget: () => null,
+  shadowMap: { enabled: false, type: THREE.PCFShadowMap, autoUpdate: true }, compile() {}, ...fakeGpu(), setRenderTarget() {}, getRenderTarget: () => null,
   render: vi.fn(), getSize: (v) => v.set(1440, 810), getDrawingBufferSize: (v) => v.set(1440, 810),
 });
 const make = async (over) => { const r = renderer(), s = create({ renderer: r, small: true, reduced: false, base: '/Portfolio/', ...over }); await s.load(); s.resize(1440, 810); return [s, r]; };
@@ -17,7 +18,7 @@ beforeEach(() => {
   asked = [];
   vi.stubGlobal('fetch', async (u) => { asked.push(u); return new Response(readFileSync(dir + u.split('scenes/forest/')[1])); });
   vi.stubGlobal('createImageBitmap', async (_, x, y, w = 16, h = 16) => ({ width: w, height: h, close() {} }));
-  vi.stubGlobal('OffscreenCanvas', class { getContext() { return { drawImage() {}, getImageData: (x, y, w, h) => ({ data: new Uint8ClampedArray(w * h * 4).fill(128) }) }; } });
+  vi.stubGlobal('OffscreenCanvas', FakeSheet);
 });
 afterEach(() => vi.unstubAllGlobals());
 

@@ -4,7 +4,7 @@ import { dayAt } from '../../look/day';
 import { create } from '../lake';
 import { STAMPS } from './stamps';
 
-const renderer = () => ({ compileAsync: async () => {}, setRenderTarget() {}, getRenderTarget: () => null, setScissor() {}, setScissorTest() {}, render() {}, clear() {}, initTexture() {}, getDrawingBufferSize: (v) => v.set(1440, 810) });
+const renderer = () => ({ compile() {}, setRenderTarget() {}, getRenderTarget: () => null, setScissor() {}, setScissorTest() {}, render() {}, clear() {}, initTexture() {}, getDrawingBufferSize: (v) => v.set(1440, 810) });
 const pointer = new THREE.Vector2();
 let s;
 const step = (p, o = {}) => s.update({ p, dt: 0.05, time: 0, pointer, reduced: false, day: dayAt('contatti', (p - 0.8) / 0.2), breath: 0, ...o });

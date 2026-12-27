@@ -71,7 +71,7 @@ const setup = (over) => {
   const s = stock(over), root = document.getElementById('r'), canvas = root.querySelector('canvas'), onFail = vi.fn(), draws = [];
   const renderer = { clear: vi.fn(), setPixelRatio() {}, setSize() {}, dispose: vi.fn() }; let y = 0;
   const stage = createStage(root, { scenes: s.scenes, stages: list, onFail, makeRenderer: () => renderer, measure: () => L, scrollY: () => y, manual: true });
-  return { ...s, root, canvas, onFail, stage, renderer, draws, to: (v) => { y = v; }, veil: () => +root.querySelector('[data-veil]').style.opacity, back: () => root.querySelector('[data-back]').style.backgroundImage };
+  return { ...s, root, canvas, onFail, stage, renderer, draws, to: (v) => { y = v; }, veil: () => +root.querySelector('[data-veil]').style.opacity, back: () => [...root.querySelectorAll('[data-back] img')].filter((i) => i.style.visibility !== 'hidden').map((i) => i.src).join() };
 };
 test('finché la scena non è pronta c’è il velo, poi si apre', async () => {
   const s = setup(); s.stage.frame(0); expect(s.veil()).toBe(1); expect(s.canvas.style.visibility).toBe('hidden');
@@ -88,7 +88,7 @@ test('un errore durante il disegno non ferma la pagina', async () => {
 });
 test('se la scheda grafica si blocca restano immagine e testo', async () => {
   const s = setup(); s.stage.frame(0); await settle(); s.stage.frame(16);
-  s.canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true })); s.stage.frame(32); await settle(); s.to(row('bosco').top + 900); s.stage.frame(3000); s.stage.frame(3200);
+  s.canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true })); s.stage.frame(32); await settle(); s.to(row('bosco').top + 900); s.stage.frame(3000); await settle(); s.stage.frame(3200);
   expect(s.onFail).toHaveBeenCalledWith('lost', undefined); expect(s.back()).toContain('forest.webp'); expect(s.alive.size).toBe(0);
   s.canvas.dispatchEvent(new Event('webglcontextrestored')); s.stage.frame(3400); await settle(); s.stage.frame(3600);
   expect(s.canvas.style.visibility).toBe('visible');
@@ -116,10 +116,10 @@ test('la rotella a scatti diventa un movimento continuo', async () => {
   expect(seen[0]).toBeLessThan(target * 0.2); expect(seen.every((p, i) => !i || p >= seen[i - 1])).toBe(true); expect(seen.at(-1)).toBeCloseTo(target, 3);
 });
 test('mentre la scena si carica si vede già la sua immagine ferma, poi il 3D la sostituisce piano', async () => {
-  vi.stubGlobal('Image', class { set src(u) { this.url = u; this.complete = true; this.naturalWidth = 9; } });
-  const s = setup(); s.stage.frame(0); s.stage.frame(16); expect(s.back()).toContain('dawn.webp'); expect(s.veil()).toBe(0);
+  let go; const s = setup(), open = s.scenes.dawn.open; s.scenes.dawn.open = async () => { await new Promise((r) => { go = r; }); return open(); };
+  s.stage.frame(0); expect(s.back()).toBe(''); await settle(); s.stage.frame(16); expect(s.back()).toContain('dawn.webp'); expect(s.veil()).toBe(0); go();
   await settle(); s.stage.frame(32); expect(+s.canvas.style.opacity).toBeLessThan(0.2); for (let t = 48; t < 1000; t += 16) s.stage.frame(t);
-  expect(+s.canvas.style.opacity).toBe(1); vi.unstubAllGlobals();
+  expect(+s.canvas.style.opacity).toBe(1);
 });
 test('una scena che sa riposare si crea una volta sola e al ritorno ricarica solo il pesante', async () => {
   const log = [], sleepy = { open: async () => ({ create: () => { log.push('crea'); return { load: async () => log.push('carica'), resize() {}, sleep: () => log.push('riposa'), dispose: () => log.push('libera') }; } }) };

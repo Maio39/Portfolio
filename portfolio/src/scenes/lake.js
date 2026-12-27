@@ -3,6 +3,7 @@ import { focus } from '../engine/focus';
 import { createLight, setLight } from '../look/day';
 import { DONE_GLSL, FILM_GLSL, LAMP_GLSL, LIGHT_GLSL, NOISE_GLSL } from '../look/film';
 import { createRoute, extendRoute } from '../look/flight';
+import { compileCalm, createPause } from '../look/pace';
 import { createPlane } from '../look/plane';
 import { createRidges } from '../look/ridges';
 import { SKY_GLSL, createSky } from '../look/sky';
@@ -48,7 +49,6 @@ const WATER = `varying vec3 w; uniform sampler2D refl; uniform vec3 uEye; unifor
     float F=.03+.97*pow(1.-max(dot(N,V),0.),3.6); c=mix(c,haze(-V)*1.02,smoothstep(20.,60.,ds)*.96); F=mix(clamp(F*1.25+.10,0.,1.),1.,smoothstep(3.5,11.,ds));
     gl_FragColor=vec4(done(c),F*smoothstep(0.,1.,ds)); }`;
 
-const pause = () => new Promise((r) => { setTimeout(r); });
 
 // I progetti (0-.4): prima Lollo, poi Casa del Pane, infine si scivola verso le pietre. SWAP è il passaggio dall'una all'altra.
 const SWAP = [0.165, 0.235], LEAVE = [0.325, 0.43];
@@ -62,6 +62,7 @@ const pose = () => ({ at: new THREE.Vector3(), turn: new THREE.Euler(), yaw: 0, 
 const blend = (a, b, k) => { a.at.lerp(b.at, k); a.yaw = lerp(a.yaw, b.yaw, k); a.pitch = lerp(a.pitch, b.pitch, k); return a; };
 
 export function create({ renderer, small, reduced: still = false, base = '/' }) {
+  const pause = createPause();
   const light = createLight(), uni = { ...light, ...stoneUniforms(), refl: { value: null }, rings: { value: Array.from({ length: RINGS }, () => new THREE.Vector4(0, 0, -99, 0)) } };
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200); camera.rotation.order = 'YXZ';
   const trash = [], keep = (x) => { trash.push(x); return x; };
@@ -140,8 +141,7 @@ export function create({ renderer, small, reduced: still = false, base = '/' }) 
       const n = small ? 320 : 380, detail = small ? 4 : 5; pebbles(rock(3.3, 0.4, 0.08, detail), n); await pause(); if (gone) return;
       pebbles(rock(5.9, 0.6, 0.11, detail), n); bed(); await images; if (gone) return; built = true;
       // riflesso e schermo sono due destinazioni diverse: si preparano entrambe
-      const screen = renderer.getRenderTarget(); renderer.setRenderTarget(mirror); const ready = renderer.compileAsync(scene, camera); renderer.setRenderTarget(screen);
-      await Promise.all([ready, renderer.compileAsync(scene, camera)]);
+      await compileCalm(renderer, scene, camera, { to: mirror, pause }); await compileCalm(renderer, scene, camera, { pause });
     },
     // il lago si disegna due volte (c'è il riflesso): tetto ai pixel, non solo alla densità
     resize(w, h) { height = h; camera.aspect = w / h; this.maxDpr = small ? 1.75 : clamp(Math.sqrt(2.6e6 / (w * h)), 0.85, 1.5); },

@@ -1,54 +1,23 @@
 // Attrezzi del bosco: immagini, modelli compressi e il materiale comune a tutto ciò che cresce, cammina o vola.
 import * as THREE from 'three';
 import { FAST_NOISE_GLSL, TONE_GLSL } from '../../look/film';
+import { photo, pixels } from '../../look/pixels';
+import { sampler } from './ground';
 import { WIND, WIND_GLSL } from './life';
 import { SUN, hash } from './place';
 
-const { lerp } = THREE.MathUtils;
 
 // ---- file
 const file = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); return r; };
-const RAW = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
-// si scarica tutto insieme, ma si decodifica un'immagine per volta: tutte insieme rubano fotogrammi alla scena in vista
-let turn = Promise.resolve();
-const inTurn = (fn) => { const mine = turn.then(fn); turn = mine.catch(() => {}); return mine; };
-const image = async (url) => { const b = await (await file(url)).blob(); return inTurn(() => createImageBitmap(b, RAW)); };
-// Una foto grande caricata in un colpo solo blocca la pagina per un decimo di secondo: si taglia a strisce, una per fotogramma.
-// Firefox (provato con la 150) manda alla scheda grafica sempre l'inizio della foto, non la striscia ritagliata: lì si carica intera.
-const WHOLE = /Firefox\//.test(navigator.userAgent);
-export async function texture(url, { srgb, repeat = true, small }) {
-  const whole = await image(url), { width: w, height: h } = whole, rows = srgb ? 128 : 256;
-  const t = new THREE.DataTexture(null, w, h);
-  Object.assign(t, { colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: small ? 4 : 16 });
+export function texture(url, { srgb, repeat = true, small }) {
+  const t = photo(url, { cut: !repeat });
+  Object.assign(t, { colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace, anisotropy: small ? 4 : 16 });
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.userData.strips = [];
-  if (WHOLE) { t.userData.strips.push({ y: 0, bitmap: whole }); return t; }
-  for (let y = 0; y < h; y += rows) t.userData.strips.push({ y, bitmap: await createImageBitmap(whole, 0, y, w, Math.min(rows, h - y), RAW) });
-  whole.close();
   return t;
-}
-// da scorrere un passo alla volta; alla fine la foto è solo sulla scheda grafica
-export function* upload(r, t) {
-  const { strips } = t.userData; t.userData.strips = null;
-  if (strips) t.source.dataReady = false;
-  t.needsUpdate = true; r.initTexture(t);
-  // copyTextureToTexture di three interroga la scheda grafica cinque volte a striscia, e ogni volta la pagina aspetta: qui si copia e basta
-  const gl = r.getContext(), bind = () => r.state.bindTexture(gl.TEXTURE_2D, r.properties.get(t).__webglTexture);
-  for (const { y, bitmap } of strips ?? []) {
-    bind(); [[gl.UNPACK_FLIP_Y_WEBGL, false], [gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false], [gl.UNPACK_ALIGNMENT, 4], [gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE]].forEach(([k, v]) => gl.pixelStorei(k, v));
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, bitmap.width, bitmap.height, gl.RGBA, gl.UNSIGNED_BYTE, bitmap); r.state.unbindTexture(); bitmap.close(); yield;
-  }
-  if (strips) { bind(); gl.generateMipmap(gl.TEXTURE_2D); r.state.unbindTexture(); yield; }
 }
 // altezze di un'immagine in bianco e nero, da leggere punto per punto
 export const relief = async (url) => {
-  const b = await image(url), c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d');
-  g.drawImage(b, 0, 0);
-  const d = g.getImageData(0, 0, b.width, b.height).data, W = b.width, H = b.height, at = (i, j) => d[(((j % H) + H) % H * W + ((i % W) + W) % W) * 4] / 255;
-  return (u, v) => {
-    const x = u * W - 0.5, y = v * H - 0.5, i = Math.floor(x), j = Math.floor(y), f = x - i, k = y - j;
-    return lerp(lerp(at(i, j), at(i + 1, j), f), lerp(at(i, j + 1), at(i + 1, j + 1), f), k);
-  };
+  return sampler(await pixels(url, { mono: true }));
 };
 export const unzip = async (url) => new Response((await file(url)).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 

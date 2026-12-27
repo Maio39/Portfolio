@@ -10,7 +10,7 @@ export const dice = (seed) => {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  return { rnd, rr: (a, b) => a + rnd() * (b - a) };
+  return { rnd, rr: (a, b) => a + rnd() * (b - a), state: () => seed };   // state: per riprendere altrove dallo stesso punto
 };
 export const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 export const noise = (x, y) => {

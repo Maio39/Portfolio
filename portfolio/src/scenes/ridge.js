@@ -3,6 +3,7 @@ import { cairns } from '../engine/cairns';
 import { trail } from '../engine/trail';
 import { createLight, setLight } from '../look/day';
 import { createRoute } from '../look/flight';
+import { compileCalm, createPause } from '../look/pace';
 import { createPlane } from '../look/plane';
 import { createRidges } from '../look/ridges';
 import { SKY_GLSL, createSky } from '../look/sky';
@@ -10,13 +11,14 @@ import { bakeStone, createStones, stoneUniforms } from '../look/stone';
 import { createThread } from '../look/thread';
 import { noiseTexture } from './forest/kit';
 import { dice } from './forest/place';
+import { shape, solid } from './shapes';
 import { airUniforms, setAir } from './ridge/air';
 import { createGrass } from './ridge/grass';
 import { createMarkers } from './ridge/markers';
 import { createSea } from './ridge/mist';
 import { createPebbles } from './ridge/pebbles';
 import { BAND, CAIRNS, GEAR, ROUTE, SUN, bandOf, cairnProgress, crest, eye, ground, look, pace, walk } from './ridge/place';
-import { boulder, cliffMaterial, createSunMap, packStone, terrain } from './ridge/rock';
+import { boulder, cliffMaterial, createSunMap, packStone } from './ridge/rock';
 
 // La cresta: un crinale sopra le nuvole, percorso a piedi. 0-.55 sentiero (tre pile di pietre), .55-1 salita verso la cima.
 const { lerp, smoothstep: ss, degToRad } = THREE.MathUtils;
@@ -42,8 +44,8 @@ export function create({ renderer, small, reduced: still = false }) {
   add(sky.object, 4); add(ridges.object, 5); add(thread.object, 6); add(plane.object, 7);
   const rough = { ...uni, stone: { value: null } };   // la roccia legge la trama con il rilievo già dentro
   keep(uni.ntex.value); const strips = [];   // pezzi del crinale, con il loro tratto
-  let markers = null, off = () => {}, wide = 1, gone = false, built = false, height = 1, now = 0, where = 0, shaded = false, shot = 0, warmed = 0, breather = 0;
-  const pause = async () => { if (performance.now() - breather > 8) { await new Promise((r) => { setTimeout(r); }); breather = performance.now(); } if (gone) throw new Error('cresta chiusa durante il caricamento'); };
+  let markers = null, off = () => {}, wide = 1, gone = false, built = false, height = 1, now = 0, where = 0, shaded = false, shot = 0, warmed = 0;
+  const pause = createPause(() => { if (gone) throw new Error('cresta chiusa durante il caricamento'); });
 
   // massi: affioramenti ai lati del crinale, blocchi sui fianchi, pietrisco lungo il sentiero
   async function boulders() {
@@ -93,7 +95,7 @@ export function create({ renderer, small, reduced: still = false }) {
       if (built) return;
       const stone = keep(await bakeStone(renderer, small ? 1024 : 2048)); if (gone) { stone.dispose(); return; }
       uni.stone.value = stone.grain; uni.stoneN.value = stone.bump; const packed = keep(await packStone(renderer, stone, small ? 1024 : 2048)); rough.stone.value = packed.texture;
-      const cliff = keep(cliffMaterial(rough, { near: !small })); for (const g of await terrain({ small, pause })) { const land = new THREE.Mesh(keep(g), cliff); add(land, 2); shadow.add(land); }
+      const cliff = keep(cliffMaterial(rough, { near: !small })); for (const g of await shape('terrain', { small }, pause)) { const land = new THREE.Mesh(keep(solid(g)), cliff); add(land, 2); shadow.add(land); }
       await boulders();
       for (const i of [0, 1, 2]) {
         const own = { ...uni, ...stoneUniforms(), stone: uni.stone, stoneN: uni.stoneN, uEye: uni.uEye };
@@ -103,7 +105,7 @@ export function create({ renderer, small, reduced: still = false }) {
       const signs = keep(await createMarkers({ uniforms: uni, pause })); signs.objects.forEach((o, i) => { add(o, 0); shadow.add(o); strips.push({ object: o, band: bandOf(GEAR[i].d), reach: 26 }); }); await pause();
       const grass = keep(await createGrass({ uniforms: uni, small, pause })); grass.bands.forEach((b) => { add(b.object, 3); strips.push(b); }); await pause();
       const sea = keep(createSea({ uniforms: uni, small })); add(sea.object, 3);
-      await pause(); await shadow.ready(renderer); await pause(); await renderer.compileAsync(scene, camera); markers = signs; off = trail.onPick((i) => signs.knock(i, now)); built = true;
+      await pause(); await shadow.ready(renderer, pause); await pause(); await compileCalm(renderer, scene, camera, { pause }); markers = signs; off = trail.onPick((i) => signs.knock(i, now)); built = true;
     },
     resize(w, h) { height = h; wide = w; camera.aspect = w / h; this.maxDpr = small ? 1.75 : THREE.MathUtils.clamp(Math.sqrt(2.1e6 / (w * h)), 0.85, 1.5); },
     // il primo disegno di ogni materiale è lento: uno per fotogramma, in un angolo invisibile; per primo le ombre

@@ -4,7 +4,8 @@ import { DONE_GLSL, FILM_GLSL, LIGHT_GLSL } from '../../look/film';
 import { dice } from '../forest/place';
 import { AIR_GLSL } from './air';
 import { CAIRNS, GEAR, bandOf, crest, ground } from './place';
-import { SHADE_GLSL, green } from './rock';
+import { green } from './land';
+import { SHADE_GLSL } from './rock';
 
 function tuft(blades, seed, wide = 1) {
   const { rr, rnd } = dice(seed), P = [], K = [], I = [], cuts = wide > 1 ? [0, 1] : [0, 0.55, 1];

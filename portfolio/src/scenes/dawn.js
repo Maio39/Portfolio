@@ -3,6 +3,8 @@ import { createLight, setLight } from '../look/day';
 import { FILM_GLSL, LIGHT_GLSL, NOISE_GLSL } from '../look/film';
 import { createRoute } from '../look/flight';
 import { gridBands } from '../look/grid';
+import { compileCalm } from '../look/pace';
+import { photo as picture, send } from '../look/pixels';
 import { createPlane } from '../look/plane';
 import { createThread } from '../look/thread';
 
@@ -83,9 +85,8 @@ export function create({ renderer, small, base }) {
   const V = new THREE.Vector3(), HP = new THREE.Vector3();
   const file = async (name) => { const r = await fetch(`${base}scenes/dawn/${name}`); if (!r.ok) throw new Error(`${name}: ${r.status}`); return r; };
   const texture = async (name) => {
-    const image = await createImageBitmap(await (await file(name)).blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-    const x = new THREE.Texture(image); x.flipY = false; x.colorSpace = THREE.NoColorSpace; x.anisotropy = 4; x.needsUpdate = true;
-    heavy.push(x, { dispose: () => image.close() }); if (!gone) renderer.initTexture(x);
+    const x = picture(`${base}scenes/dawn/${name}`, { flip: true, mono: name.startsWith('matte') });
+    x.colorSpace = THREE.NoColorSpace; x.anisotropy = 4; heavy.push(x); if (!gone) await send(renderer, x);
     return x;
   };
 
@@ -99,8 +100,7 @@ export function create({ renderer, small, base }) {
       if (shape) { relief3 = keep(relief(new Uint16Array(shape))); layers.forEach((m) => { m.geometry = relief3.bands[0]; relief3.bands.slice(1).forEach((g) => { const o = new THREE.Mesh(g, m.material); o.frustumCulled = false; o.renderOrder = m.renderOrder; m.add(o); }); }); }
       if (gone) return;
       // la scia si disegna in un'immagine a parte: va preparata con quella destinazione, o si ricompila al primo uso
-      const screen = renderer.getRenderTarget(); renderer.setRenderTarget(B); const ready = renderer.compileAsync(wind, flat); renderer.setRenderTarget(screen);
-      await Promise.all([ready, renderer.compileAsync(scene, camera)]);
+      await compileCalm(renderer, wind, flat, { to: B }); await compileCalm(renderer, scene, camera);
     },
     resize(w, h) { height = h; camera.aspect = uni.asp.value = w / h; },
     update({ p, dt, time, pointer, reduced, day }) {

@@ -43,7 +43,7 @@ test('dieci sassi lungo la salita, in ordine, sul bordo del sentiero e accanto a
 });
 
 // ---- la scena intera
-const renderer = () => ({ compileAsync: async () => {}, setRenderTarget() {}, getRenderTarget: () => null, setScissor() {}, setScissorTest() {}, render() {}, clear() {}, getDrawingBufferSize: (v) => v.set(1440, 810) });
+const renderer = () => ({ compile() {}, setRenderTarget() {}, getRenderTarget: () => null, setScissor() {}, setScissorTest() {}, render() {}, clear() {}, getDrawingBufferSize: (v) => v.set(1440, 810) });
 describe('sassi', () => {
   let s; const pointer = new THREE.Vector2(), step = (p, time, o = {}) => s.update({ p, dt: 0.016, time, pointer, reduced: false, day: dayAt('sentiero', 0.5), ...o });
   beforeAll(async () => { s = create({ renderer: renderer(), small: true, reduced: false }); await s.load(); s.resize(1440, 810); }, 30000);

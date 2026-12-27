@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FILM_GLSL, LIGHT_GLSL, NOISE_GLSL, finishGLSL } from '../../look/film';
 import { createRoute, floatAt } from '../../look/flight';
 import { frameOn } from './frame';
+import { photo, send } from '../../look/pixels';
 import { createThread } from '../../look/thread';
 
 // I progetti: stampe di carta appese al filo rosso, teso fra tre pali piantati su due isolotti.
@@ -64,9 +65,8 @@ export function createPrints({ uniforms, airGLSL, renderer, near }) {
     async load(base) {
       await Promise.all(PRINTS.map(async ({ file }, i) => {
         try {
-          const r = await fetch(`${base}assets/${file}`); if (!r.ok) throw new Error(`${file}: ${r.status}`);
-          const image = await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = keep(new THREE.Texture(image));
-          t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; renderer.initTexture?.(t);
+          const t = keep(photo(`${base}assets/${file}`, { flip: true }));
+          t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; await send(renderer, t);
           sheets[i].own.shot.value = t; sheets[i].own.shown.value = 1;
         } catch (error) { console.warn('Stampa senza immagine', error); }     // resta un foglio bianco: nome e testo sono nella pagina
       }));
