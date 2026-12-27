@@ -1,6 +1,6 @@
 # Crediti
 
-Da riportare anche nel sito prima della pubblicazione.
+Nel sito si aprono da "Crediti", in fondo al viaggio e a "In breve" (`portfolio/src/content/credits.js`).
 
 - **Alba:** fotogramma da [Pexels 33458346](https://www.pexels.com/video/33458346/).
 - **Bosco, materiali e piante:** scansioni [Poly Haven](https://polyhaven.com), licenza CC0.

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { activeLinks, facts } from '../../content/facts';
 import CopyAddress from '../CopyAddress';
+import Credits from '../Credits';
 import { useNear } from '../useNear';
 
 // Nel viaggio le certificazioni sono i timbri del passaporto, alla luce della lanterna; in "In breve" sono i badge.
@@ -33,7 +34,7 @@ export default function Contacts({ titleId, brief }) {
             </li>
           ))}
         </ul>
-        {!brief && <p><a className="again" href="#alba">{t('contact.again')}</a></p>}
+        <div className="last">{!brief && <a className="again" href="#alba">{t('contact.again')}</a>}<Credits /></div>
       </div>
     </>
   );

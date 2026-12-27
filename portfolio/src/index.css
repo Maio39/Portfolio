@@ -45,6 +45,11 @@ p { margin: 0; max-width: 58ch; text-wrap: pretty; }
 .certs { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 .certs li { display: flex; gap: 16px; align-items: center; }
 .certs img { width: 72px; height: 72px; object-fit: contain; flex: none; }
+.last { display: flex; flex-wrap: wrap; gap: 0 24px; } .credits-open { min-height: 44px; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.credits { margin: auto; padding: 0; border: 0; border-radius: 12px; width: min(560px, 100vw - 32px); max-height: calc(100dvh - 32px); background: var(--paper); color: var(--ink); overscroll-behavior: contain; }
+.credits::backdrop { background: #0d0d12b8; }
+.credits > div { display: grid; gap: 14px; justify-items: start; padding: clamp(22px, 5vw, 36px); } .credits h2 { font-size: 1.9rem; }
+.credits ul { list-style: none; margin: 0; padding: 0; } .credits li a { display: inline-block; } .credits li a, .credits p a { padding: 10px 0; text-decoration: underline; text-underline-offset: 4px; } .credits .button { cursor: pointer; }
 .certs a, .again { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 @media (min-width: 900px) { .projects { grid-template-columns: 1.6fr 1fr; } }
 
@@ -181,6 +186,15 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
     .live .projects article[data-turn], .live .projects article:focus-within { opacity: 1; pointer-events: auto; }
   }
 }
+
+/* bosco: il testo cambia lungo la camminata, uno alla volta e senza sovrapporsi */
+.stroll, .stroll article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; } .stroll { gap: 44px; }
+.stroll h3 { font-size: clamp(2.3rem, 5vw, 4.2rem); font-weight: 500; line-height: 1; letter-spacing: -.038em; max-width: 14ch; text-wrap: balance; }
+.stroll p { font-size: clamp(1.08rem, 1.45vw, 1.3rem); line-height: 1.45; max-width: 26ch; }
+@media (max-width: 859px) { .stroll p { max-width: 40ch; } }
+.live .stroll article { grid-area: 1 / 1; align-content: start; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.live .stroll article[data-turn] { opacity: 1; pointer-events: auto; transition: opacity .5s .25s; }
+@media (prefers-reduced-motion: reduce) { .live .stroll article, .live .stroll article[data-turn] { transition: none; } }
 
 /* cresta: una tappa del percorso per volta, quella della pila che si ha davanti */
 .add { display: none; }

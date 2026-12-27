@@ -5,7 +5,10 @@
     "alba": { "name": "Alba", "title": "Marco Maier", "role": "Sviluppatore full-stack", "text": "Costruisco applicazioni web su misura, dal database all’interfaccia.", "journey": "Qui comincia un giorno in viaggio con me.", "start": "Inizia il viaggio", "short": "Vai al sodo", "wait": "Carico il viaggio", "enter": "Entra subito",
       "meanwhile": ["Dal 2023 sviluppo da zero progetti su misura in Cloudhero.", "Nel 2021 studiavo sicurezza informatica, nel 2022 il cloud.", "Più avanti trovi i siti che ho fatto e gli strumenti che uso.", "Lungo la strada tocca il bosco e l’acqua: rispondono."] },
     "mondo": { "name": "Mondo", "title": "I miei viaggi", "text": "Ogni luogo mi ha lasciato qualcosa. Tocca un punto per leggere un ricordo." },
-    "bosco": { "name": "Bosco", "title": "Nel bosco rallento", "text": "La natura è il posto dove ritrovo il ritmo giusto.", "work": "Lavoro allo stesso modo: prima capisco il terreno, poi scelgo la strada.", "touch": "Tocca il bosco: si alza il vento." },
+    "bosco": { "name": "Bosco", "title": "Nel bosco rallento", "text": "La natura è il posto dove ritrovo il ritmo giusto.", "touch": "Tocca il bosco: si alza il vento.",
+      "terrain": { "title": "Prima guardo il terreno", "text": "Un progetto comincia allo stesso modo: analizzo i dati, poi scelgo la struttura giusta." },
+      "path": { "title": "Poi scelgo la strada", "text": "Sviluppo da zero e su misura, dal database all’interfaccia." },
+      "team": { "title": "Un passo dopo l’altro, insieme", "text": "Seguo l’avvio dei progetti e lavoro con team diversi." } },
     "sentiero": { "name": "Sentiero", "title": "Il mio percorso" },
     "salita": { "name": "Salita", "title": "Gli strumenti che uso", "text": "Una salita si affronta con l’attrezzatura giusta. Ecco la mia, e dove l’ho usata." },
     "progetti": { "name": "Isole", "title": "I miei progetti", "text": "Siti veri, fatti per persone vere." },
@@ -27,5 +30,6 @@
     "casadelpane": { "text": "Sito vetrina per il panificio di Michela e Antonella: pane artistico, pasticceria, caffetteria e catering." }
   },
   "certs": { "stamp": "Vedi il timbro", "title": "Certificazioni", "verify": "Verifica" },
+  "credits": { "title": "Crediti", "dawn": "Fotogramma dell’alba", "woods": "Materiali e piante del bosco", "animals": "Animali del bosco, modelli modificati (alleggeriti, animazioni e colori ritoccati), licenza", "elk": "Cervo", "fox": "Volpe", "robin": "Pettirosso", "sparrow": "Passero" },
   "contact": { "email": "Scrivimi un’email", "linkedin": "LinkedIn", "github": "GitHub", "copy": "Copia indirizzo", "copied": "Indirizzo copiato", "copyFailed": "Copia non riuscita: l’indirizzo è selezionato, copialo da qui", "again": "Torna all’alba" }
 }

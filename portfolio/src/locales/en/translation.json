@@ -5,7 +5,10 @@
     "alba": { "name": "Dawn", "title": "Marco Maier", "role": "Full-stack developer", "text": "I build custom web applications, from the database to the interface.", "journey": "This is where a day on the road with me begins.", "start": "Start the journey", "short": "Get to the point", "wait": "Loading the journey", "enter": "Enter now",
       "meanwhile": ["Since 2023 I have been building custom projects from scratch at Cloudhero.", "In 2021 I was studying cybersecurity, in 2022 the cloud.", "Further on you will find the websites I made and the tools I use.", "Along the way, touch the woods and the water: they answer."] },
     "mondo": { "name": "World", "title": "My travels", "text": "Every place left me something. Tap a point to read a memory." },
-    "bosco": { "name": "Forest", "title": "In the woods I slow down", "text": "Nature is where I find the right pace.", "work": "I work the same way: first I read the terrain, then I choose the path.", "touch": "Touch the woods: the wind picks up." },
+    "bosco": { "name": "Forest", "title": "In the woods I slow down", "text": "Nature is where I find the right pace.", "touch": "Touch the woods: the wind picks up.",
+      "terrain": { "title": "First I read the terrain", "text": "A project starts the same way: I analyse the data, then choose the right structure." },
+      "path": { "title": "Then I choose the path", "text": "I build from scratch and to measure, from the database to the interface." },
+      "team": { "title": "One step after another, together", "text": "I help projects get started and work with different teams." } },
     "sentiero": { "name": "Path", "title": "My path so far" },
     "salita": { "name": "Climb", "title": "The tools I use", "text": "Every climb needs the right gear. Here is mine, and where I used it." },
     "progetti": { "name": "Islands", "title": "My projects", "text": "Real websites, made for real people." },
@@ -27,5 +30,6 @@
     "casadelpane": { "text": "Showcase website for Michela and Antonella’s bakery: artistic bread, pastries, coffee and catering." }
   },
   "certs": { "stamp": "See the stamp", "title": "Certifications", "verify": "Verify" },
+  "credits": { "title": "Credits", "dawn": "Dawn frame", "woods": "Forest materials and plants", "animals": "Forest animals, modified models (made lighter, animations and colours adjusted), licence", "elk": "Elk", "fox": "Fox", "robin": "Robin", "sparrow": "Sparrow" },
   "contact": { "email": "Send me an email", "linkedin": "LinkedIn", "github": "GitHub", "copy": "Copy address", "copied": "Address copied", "copyFailed": "Copy failed: the address is selected, copy it from here", "again": "Back to dawn" }
 }
