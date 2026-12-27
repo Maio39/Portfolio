@@ -2,7 +2,8 @@
   "description": "Marco Maier, full-stack developer. Experience, projects and contacts, told as a day on the road.",
   "nav": { "label": "Main menu", "home": "Marco Maier, back to the start", "about": "About me", "work": "Experience", "projects": "Projects", "contact": "Contact", "brief": "In short", "journey": "Back to the journey", "menu": "Menu", "close": "Close", "language": "Language", "stages": "Stages of the journey", "skip": "Skip to content" },
   "stages": {
-    "alba": { "name": "Dawn", "title": "Marco Maier", "role": "Full-stack developer", "text": "I build custom web applications, from the database to the interface.", "journey": "This is where a day on the road with me begins.", "start": "Start the journey", "short": "Get to the point", "wait": "Preparing the journey", "enter": "Enter now" },
+    "alba": { "name": "Dawn", "title": "Marco Maier", "role": "Full-stack developer", "text": "I build custom web applications, from the database to the interface.", "journey": "This is where a day on the road with me begins.", "start": "Start the journey", "short": "Get to the point", "wait": "Loading the journey", "enter": "Enter now",
+      "meanwhile": ["Since 2023 I have been building custom projects from scratch at Cloudhero.", "In 2021 I was studying cybersecurity, in 2022 the cloud.", "Further on you will find the websites I made and the tools I use.", "Along the way, touch the woods and the water: they answer."] },
     "mondo": { "name": "World", "title": "My travels", "text": "Every place left me something. Tap a point to read a memory." },
     "bosco": { "name": "Forest", "title": "In the woods I slow down", "text": "Nature is where I find the right pace.", "work": "I work the same way: first I read the terrain, then I choose the path.", "touch": "Touch the woods: the wind picks up." },
     "sentiero": { "name": "Path", "title": "My path so far" },

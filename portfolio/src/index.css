@@ -134,15 +134,25 @@ html:has(.backdrop:is([data-high], [data-side])) .bar:not(.on-paper, .open)::bef
 .before { background: radial-gradient(120% 90% at 78% 0%, #4a2a12, #24150c 52%, #120c09); opacity: 0; visibility: hidden; transition: opacity 1.1s ease-in-out .3s, visibility 0s 1.4s; }
 .opening .before { opacity: 1; visibility: visible; transition: none; }
 .opening { overflow: hidden; }
-.first-thread, .waiting, .start button { display: none; }
+.first-thread, .waiting, .start button, .meanwhile { display: none; }
 .live .first-thread { display: block; position: absolute; grid-row: 2 / 4; grid-column: 1; left: calc(var(--side) * -1); width: 100vw; top: -160px; bottom: -20px; overflow: hidden; pointer-events: none; opacity: 0; transform: translateX(calc(var(--left) * -100%)); transition: opacity .7s ease-in-out .15s, transform 1s linear; }
 .live .first-thread > span { position: absolute; inset: 160px 0 20px; transform: translateX(calc(var(--left) * 100%)); transition: transform 1s linear; }
 .first-thread svg { display: block; width: 100%; height: 100%; overflow: visible; } .first-thread path { fill: none; stroke: #e9331a; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .opening .live .first-thread { opacity: 1; }
 .start { display: inline-grid; align-items: center; } .start > * { grid-area: 1 / 1; justify-content: center; }
-.live .waiting { display: block; font-weight: 600; pointer-events: none; } .live .start button { display: inline-flex; font: inherit; font-weight: 600; cursor: pointer; }
+/* due righe: larghe meno del pulsante che verrà, così accanto non si sposta niente */
+.percent { display: block; font-variant-numeric: tabular-nums; }
+.live .waiting { display: block; white-space: nowrap; line-height: 1.14; font-weight: 600; pointer-events: none; } .live .start button { display: inline-flex; font: inherit; font-weight: 600; cursor: pointer; }
 .live .after { transition: opacity .8s var(--ease) .7s, transform .16s ease-out, background-color .2s, color .2s; }
 .opening .live .after { opacity: 0; visibility: hidden; transition: none; }
+/* qualche riga su Marco, una dopo l'altra: restano tutte, così ognuno legge col suo passo */
+.live .meanwhile { display: grid; gap: 18px; position: absolute; left: 56%; right: var(--side); top: calc(var(--bar) + 9vh); max-width: 34ch; margin: 0; padding: 0; list-style: none; font-size: clamp(1.08rem, 1.45vw, 1.3rem); line-height: 1.4; text-wrap: pretty; pointer-events: none; }
+.meanwhile li { opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+.opening .meanwhile li { opacity: 1; visibility: visible; transition: opacity .8s ease-out calc(.4s + var(--i) * 1.5s); }
+@starting-style { .opening .meanwhile li { opacity: 0; } }
+@media (max-width: 859px) { .live .meanwhile { grid-row: 4 / 5; grid-column: 1 / 2; left: 0; right: 0; top: calc(100% + 40px); gap: 14px; } }
+@media (max-height: 640px) { .meanwhile li:last-child { display: none; } } @media (max-height: 640px) and (max-width: 859px) { .meanwhile li:nth-child(3) { display: none; } } @media (max-height: 460px) { .live .meanwhile { display: none; } }
+@media (prefers-reduced-motion: reduce) { .meanwhile li, .opening .meanwhile li { transition: none; } }
 .rail { transition: opacity .8s .7s; } .opening .rail { opacity: 0; transition: none; }
 @media (prefers-reduced-motion: reduce) { .before, .live .first-thread, .live .first-thread > span, .live .after, .rail { transition: none; } }
 

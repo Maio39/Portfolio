@@ -14,11 +14,12 @@ export default function Dawn({ titleId, nextId, brief, openMode }) {
       {!brief && (
         <>
           <span className="first-thread" aria-hidden="true" style={{ '--left': 1 - done }}><span><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="M-10 236C120 120 250 96 385 150S610 262 730 176 890 20 1010 -30" /></svg></span></span>
+          <ul className="meanwhile">{t('stages.alba.meanwhile', { returnObjects: true }).map((line, i) => <li key={i} style={{ '--i': i }}>{line}</li>)}</ul>
           <p className="actions">
             <span className="start">
               <a ref={start} className="button primary after" href={`#${nextId}`}>{t('stages.alba.start')}</a>
               {on && late && <button type="button" className="button primary" onClick={enter}>{t('stages.alba.enter')}</button>}
-              <span className="waiting" role="status">{on && !late ? t('stages.alba.wait') : ''}</span>
+              <span className="waiting"><span role="status">{on && !late ? t('stages.alba.wait') : ''}</span>{on && !late && <span className="percent" aria-hidden="true">{`${Math.round(done * 100)}%`}</span>}</span>
             </span>
             <a className="button" href={urlFor(true)} onClick={(e) => openMode(e, true)}>{t('stages.alba.short')}</a>
           </p>
