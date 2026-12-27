@@ -68,11 +68,11 @@ test('la qualità non fa avanti e indietro', () => {
 
 // ogni prova comincia da fermi: lo scorrimento di quella prima non conta
 const clock = performance.now.bind(performance); let ahead = 0; performance.now = () => clock() + ahead; beforeEach(() => { ahead += 1000; });
-const setup = (over) => {
+const setup = (over, more) => {
   document.body.innerHTML = `<div id="r"><div data-back></div><canvas></canvas><div data-veil></div></div><main>${list.map((s) => `<section id="${s.id}"><div class="chapter-body"></div></section>`).join('')}</main>`;
   const s = stock(over), root = document.getElementById('r'), canvas = root.querySelector('canvas'), onFail = vi.fn(), draws = [];
   const renderer = { clear: vi.fn(), setPixelRatio() {}, setSize() {}, dispose: vi.fn() }; let y = 0;
-  const stage = createStage(root, { scenes: s.scenes, stages: list, onFail, makeRenderer: () => renderer, measure: () => L, scrollY: () => y, manual: true });
+  const stage = createStage(root, { scenes: s.scenes, stages: list, onFail, makeRenderer: () => renderer, measure: () => L, scrollY: () => y, manual: true, ...more });
   return { ...s, root, canvas, onFail, stage, renderer, draws, to: (v) => { y = v; }, veil: () => +root.querySelector('[data-veil]').style.opacity, back: () => [...root.querySelectorAll('[data-back] img')].filter((i) => i.style.visibility !== 'hidden').map((i) => i.src).join() };
 };
 test('finché la scena non è pronta c’è il velo, poi si apre', async () => {
@@ -181,4 +181,14 @@ test('passando a una scena già preparata non c’è attesa: niente velo e nient
 test('anche saltando di colpo a una scena pronta non torna l’immagine ferma', async () => {
   const s = setup(); let t = 0; for (; t < 1600; t += 16) { s.stage.frame(t); await settle(); }
   s.to(row('bosco').top + 900); s.stage.frame(t); expect([s.canvas.style.visibility, +s.canvas.style.opacity, s.veil()]).toEqual(['visible', 1, 0]);
+});
+test('durante l’apertura non si disegna e si racconta a che punto sono le scene; poi parte l’alba', async () => {
+  let held = true; const told = [], s = setup({}, { hold: () => held, onProgress: (v) => told.push(v) }); let t = 0;
+  for (; t < 800; t += 16) { s.stage.frame(t); await settle(); }
+  expect(told[0]).toBeLessThan(0.3); expect(told.at(-1)).toBe(1); expect(told.every((v, i) => !i || v >= told[i - 1])).toBe(true); expect(s.canvas.style.visibility).toBe('hidden');
+  held = false; s.stage.frame(t); expect([s.canvas.style.visibility, +s.canvas.style.opacity, s.veil()]).toEqual(['visible', 1, 0]);   // l'apertura copre già il cambio
+  for (; t < 2400; t += 16) s.stage.frame(t); expect(s.canvas.style.visibility).toBe('visible'); expect(+s.canvas.style.opacity).toBe(1);
+});
+test('se la scheda grafica si blocca durante l’apertura si entra lo stesso', async () => {
+  const told = [], s = setup({}, { hold: () => true, onProgress: (v) => told.push(v) }); s.stage.frame(0); await settle(); s.canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true })); s.stage.frame(16); expect(told.at(-1)).toBe(1);
 });

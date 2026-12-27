@@ -29,7 +29,7 @@
 - Nessun contenuto inventato: viaggi, sport, email e LinkedIn arrivano da Marco. Non compaiono "specializzato in ERP" né "clienti in tutto il mondo" senza conferma.
 - Ogni foto o texture da scaricare: prima elenco con fonte, licenza e peso, poi ok. Uniche aggiunte già previste: i pacchetti npm `vitest`, `jsdom`, `@testing-library/react` e `@fontsource-variable/hanken-grotesk`.
 - `bozze-v3/` resta fuori da Git; i sorgenti delle bozze sono in `bozze-v3/sorgenti/`.
-- Prima schermata: massimo 3 MB computer, 2 MB telefono. Tutto il viaggio: 30 MB e 15 MB.
+- Prima schermata: massimo 12 MB computer, 4 MB telefono (era 3 e 2: dal 27/12/2026 l'apertura scarica tutte le scene, così i passaggi non aspettano). Tutto il viaggio: 30 MB e 15 MB.
 - Scroll: 60 fps sul Mac di Marco, almeno 50 fps su telefono.
 - Niente `filter: blur()` a tutto schermo; niente video legati allo scroll.
 - Contrasto dei testi almeno 4,5:1; pulsanti almeno 44 px; tutto usabile da tastiera; "riduci movimento" rispettato.

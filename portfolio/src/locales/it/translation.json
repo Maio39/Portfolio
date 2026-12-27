@@ -2,7 +2,7 @@
   "description": "Marco Maier, sviluppatore full-stack. Esperienza, progetti e contatti, raccontati come un giorno in viaggio.",
   "nav": { "label": "Menu principale", "home": "Marco Maier, torna all’inizio", "about": "Chi sono", "work": "Esperienza", "projects": "Progetti", "contact": "Contatti", "brief": "In breve", "journey": "Torna al viaggio", "menu": "Menu", "close": "Chiudi", "language": "Lingua", "stages": "Tappe del viaggio", "skip": "Vai al contenuto" },
   "stages": {
-    "alba": { "name": "Alba", "title": "Marco Maier", "role": "Sviluppatore full-stack", "text": "Costruisco applicazioni web su misura, dal database all’interfaccia.", "journey": "Qui comincia un giorno in viaggio con me.", "start": "Inizia il viaggio", "short": "Vai al sodo" },
+    "alba": { "name": "Alba", "title": "Marco Maier", "role": "Sviluppatore full-stack", "text": "Costruisco applicazioni web su misura, dal database all’interfaccia.", "journey": "Qui comincia un giorno in viaggio con me.", "start": "Inizia il viaggio", "short": "Vai al sodo", "wait": "Preparo il viaggio", "enter": "Entra subito" },
     "mondo": { "name": "Mondo", "title": "I miei viaggi", "text": "Ogni luogo mi ha lasciato qualcosa. Tocca un punto per leggere un ricordo." },
     "bosco": { "name": "Bosco", "title": "Nel bosco rallento", "text": "La natura è il posto dove ritrovo il ritmo giusto.", "work": "Lavoro allo stesso modo: prima capisco il terreno, poi scelgo la strada.", "touch": "Tocca il bosco: si alza il vento." },
     "sentiero": { "name": "Sentiero", "title": "Il mio percorso" },

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { dayAt } from '../look/day';
-import { moving, setDrawing, stir } from '../look/pace';
+import { moving, setDrawing, stepsDone, stir } from '../look/pace';
 import { breath } from './breath';
 import { cairns } from './cairns';
 import { focus } from './focus';
@@ -16,7 +16,7 @@ const webgl = (canvas) => { const r = new THREE.WebGLRenderer({ canvas, antialia
 
 // Un solo canvas dietro ai testi. root contiene [data-back] (immagine ferma o cielo), canvas, [data-veil].
 // scenes = { nome: { still, open: () => import(...) } }; ogni scena segue il contratto create(ctx).
-export function createStage(root, { scenes, stages, onFail = () => {}, makeRenderer = webgl, measure = () => measureLayout(stages), scrollY = () => window.scrollY, manual = false }) {
+export function createStage(root, { scenes, stages, onFail = () => {}, makeRenderer = webgl, measure = () => measureLayout(stages), scrollY = () => window.scrollY, manual = false, hold = () => false, onProgress = () => {} }) {
   const canvas = root.querySelector('canvas'), back = root.querySelector('[data-back]'), veil = root.querySelector('[data-veil]'), bar = document.querySelector('.bar');
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = new THREE.Vector2(), aim = new THREE.Vector2();
@@ -24,7 +24,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   // chi ha poca memoria o risparmia dati tiene pronte solo la scena in vista e la vicina
   const thrifty = navigator.connection?.saveData || navigator.deviceMemory < 4, all = thrifty ? null : [...new Set(stages.map((s) => s.scene))].filter((n) => scenes[n]);
   const cast = createCast({ all, scenes, ctx: { renderer, small, reduced: calm.matches, base: import.meta.env.BASE_URL } });
-  let width = 1, height = 1, layout = null, stale = true, lost = false, cover = 1, last = 0, raf = 0, shown = '', drawn = '', tint = '', ratio = 0, flow = 0, seen = null, marked = false;
+  let width = 1, height = 1, layout = null, stale = true, lost = false, cover = 1, last = 0, raf = 0, shown = '', drawn = '', tint = '', ratio = 0, flow = 0, seen = null, marked = false, opened = false;
   const failed = new Set(), warm = new WeakSet();
   const quality = createQuality(2), stills = new Map();
   const stillReady = (url) => {
@@ -52,6 +52,10 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
   }
   const set = (el, key, value) => { if (el.style[key] !== value) el.style[key] = value; };
 
+  // una scena in preparazione vale sempre un po' di più a ogni pezzo fatto, così il filo dell'apertura non si ferma mai
+  const before = stepsDone(), score = (state) => ({ ready: 0.8, failed: 1, loading: 0.1 + 0.6 * (1 - Math.exp((before - stepsDone()) / 90)) })[state] ?? 0;
+  const progress = (names) => names.reduce((sum, n) => { const x = cast.get(n); return sum + (x?.state === 'ready' && (!x.scene.warm || warm.has(x.scene)) ? 1 : score(x?.state)); }, 0) / names.length;
+
   function frame(now) {
     const ms = last ? now - last : 16; last = now; const dt = Math.min(ms / 1000, 0.1);
     if (stale) { stale = false; layout = measure(); fit(); }
@@ -65,7 +69,11 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
     let one = true;   // una scena per fotogramma
     if (!lost && !moving()) cast.each((s) => { if (one && s.warm && !warm.has(s) && (s !== e?.scene || cover === 1)) { one = false; if (s.warm(renderer)) warm.add(s); drawn = ''; } });
     if (all && !marked && all.every((n) => { const x = cast.get(n); return x?.state === 'failed' || (x?.state === 'ready' && (!x.scene.warm || warm.has(x.scene))); })) { marked = true; performance.mark('scene pronte'); }   // serve a misurare l'attesa
-    let ready = e?.state === 'ready' && (!e.scene.warm || warm.has(e.scene));
+    // durante l'apertura non si disegna: tutto il tempo va alle scene, e si racconta a che punto sono
+    const held = hold();
+    if (held) onProgress(lost ? 1 : Math.floor(progress(all ?? [at.scene]) * 50) / 50);
+    const lifting = opened && !held; opened = held;
+    let ready = !held && e?.state === 'ready' && (!e.scene.warm || warm.has(e.scene));
 
     setDrawing(ready);
     if (ready) {
@@ -93,6 +101,7 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
     const settled = lost || ready || e?.state === 'failed';
     // Se la scena nuova è già sveglia si passa subito: coprirla con l'immagine ferma sembrerebbe un blocco.
     if (!settled) cover = 1; else cover = Math.max(0, cover - dt / 0.5);
+    if (lifting && ready) cover = 0;   // si scioglie già l'apertura: una seconda dissolvenza sotto sarebbe un'attesa in più
     if (settled) shown = at.scene;
     if (ready && cover === 0 && !reduced) quality.frame(ms); else quality.pause();
 

@@ -168,7 +168,7 @@ Si apre dal menu e **parte da sola** se il dispositivo non regge il 3D o una sce
 
 | | Computer | Telefono |
 |---|---|---|
-| Prima schermata | massimo 3 MB | massimo 2 MB |
+| Prima schermata, con l'apertura che prepara tutte le scene | massimo 12 MB | massimo 4 MB |
 | Tutto il viaggio | massimo 30 MB | massimo 15 MB |
 | Scroll | 60 fps sul Mac di Marco | almeno 50 fps |
 

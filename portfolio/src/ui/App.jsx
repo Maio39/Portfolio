@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useTranslation } from 'react-i18next';
 import { facts } from '../content/facts';
 import { visibleStages } from '../content/stages';
+import { opening } from '../engine/opening';
 import { currentStage, goTo, hashId } from '../engine/anchor';
 import { SCENES } from '../scenes';
 import Backdrop from './Backdrop';
@@ -29,6 +30,8 @@ export default function App({ scenes = SCENES }) {
 
   // Arrivo da link diretto, tasto Indietro o cambio di versione: si va alla tappa senza animazione.
   const land = useCallback(() => { const id = hashId(); if (id) goTo(id, { smooth: false }); else window.scrollTo({ top: 0, behavior: 'instant' }); }, []);
+  // L'apertura c'è solo quando il viaggio parte dall'inizio: chi arriva a una tappa precisa la vuole vedere subito.
+  useLayoutEffect(() => { if (live && [null, 'alba'].includes(hashId())) opening.begin(); return opening.end; }, [live]);
   useLayoutEffect(() => { if (landing.current) { landing.current = false; land(); } }, [brief, land]);
   useEffect(() => {
     window.history.scrollRestoration = 'manual';
@@ -67,6 +70,7 @@ export default function App({ scenes = SCENES }) {
     const id = a.getAttribute('href').slice(1), el = document.getElementById(id);
     if (!el) return;
     e.preventDefault();
+    if (id !== 'alba') opening.end();
     window.history.pushState(null, '', `${window.location.pathname}${window.location.search}#${id}`);
     goTo(id);
     el.focus({ preventScroll: true });

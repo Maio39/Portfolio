@@ -11,8 +11,9 @@ export const nextFrame = () => new Promise((done) => { const t = setTimeout(done
 export const moving = () => { const now = performance.now(); return now - last < 150 && now - since < 8000; };
 export async function rest() { while (moving()) await nextFrame(); }
 // Più scene si preparano insieme, ma in ogni fotogramma lavora una sola: le fette non si sommano mai.
-let taken;
-export async function turn() { for (;;) { const at = await nextFrame(); if (!moving() && (at === undefined || at !== taken)) { taken = at; return; } } }
+let taken, steps = 0;
+export const stepsDone = () => steps;   // pezzi di lavoro fatti finora: li racconta il filo dell'apertura
+export async function turn() { for (;;) { const at = await nextFrame(); if (!moving() && (at === undefined || at !== taken)) { taken = at; steps++; return; } } }
 // Da chiamare spesso mentre si costruisce: lascia passare un fotogramma quando la fetta è finita.
 export function createPause(check) {
   let start = -1e9;
