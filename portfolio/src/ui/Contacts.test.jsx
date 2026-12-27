@@ -35,5 +35,5 @@ test('"Vedi il timbro" avvicina un timbro per volta, Esc allontana', () => {
 });
 test('"Torna all’alba" riporta all’inizio; in "In breve" non serve', () => {
   const { unmount } = open(); expect(screen.getByRole('link', { name: 'Torna all’alba' }).getAttribute('href')).toBe('#alba'); unmount();
-  const { container } = open({ brief: true }); expect(within(container).queryByRole('link', { name: 'Torna all’alba' })).toBeNull(); expect(within(container).getAllByRole('button').map((b) => b.textContent)).toEqual(['Crediti']);
+  const { container } = open({ brief: true }); expect(within(container).queryByRole('link', { name: 'Torna all’alba' })).toBeNull(); expect(within(container).getAllByRole('button').map((b) => b.textContent)).toEqual(['Copia indirizzo', 'Crediti']);
 });

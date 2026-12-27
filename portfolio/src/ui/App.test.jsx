@@ -39,11 +39,12 @@ test('"Vai al sodo" apre la versione breve e il tasto Indietro torna al viaggio'
   fireEvent.popState(window);
   expect(container.querySelector('#meditazione')).toBeTruthy();
 });
-test('compaiono solo i contatti esistenti', () => {
+test('i contatti portano a email, LinkedIn e GitHub', () => {
   open('/');
   const s = document.getElementById('contatti');
   expect(within(s).getByRole('link', { name: 'GitHub' }).href).toBe('https://github.com/Maio39');
-  expect(within(s).queryByRole('link', { name: 'LinkedIn' })).toBeNull();
+  expect(within(s).getByRole('link', { name: 'LinkedIn' }).href).toBe('https://www.linkedin.com/in/marco-maier-987254249');
+  expect(within(s).getByRole('link', { name: 'Scrivimi un’email' }).href).toBe('mailto:marco.maier@outlook.it');
 });
 test('in breve si presenta senza parlare del viaggio, ed Esperienza resta sotto la barra', () => {
   open('/?breve');
