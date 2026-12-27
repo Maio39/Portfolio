@@ -114,7 +114,7 @@ export function create({ renderer, small, reduced: calm = false, base }) {
       const shapes = Promise.all([unzip(`${at}models.bin`), unzip(`${at}beasts.bin`), ...HEIGHTS.map((k) => relief(`${dir}${k}.avif`))]);
       IMAGES.forEach((k) => { X[k] = hold(texture(`${at}${k}.avif`, { srgb: !k.endsWith('_n'), repeat: repeats(k), small })); });
       SKINS.forEach((k) => { skins[k] = hold(texture(`${at}${k}.avif`, { srgb: true, repeat: false, small })); });
-      const photos = (async () => { const calm = performance.now() + 6000, heavy = (t) => +(t.colorSpace === THREE.SRGBColorSpace); for (const t of [...Object.values(X), ...Object.values(skins)].sort((a, b) => heavy(a) - heavy(b))) { if (gone) return; await send(renderer, t, calm); } })(); photos.catch(() => {});
+      const photos = (async () => { const heavy = (t) => +(t.colorSpace === THREE.SRGBColorSpace); for (const t of [...Object.values(X), ...Object.values(skins)].sort((a, b) => heavy(a) - heavy(b))) { if (gone) return; await send(renderer, t); } })(); photos.catch(() => {});
       const [models, herd, ...heights] = await shapes;
       await pause();
       const bodies = await createBodies(small ? BEASTS_SMALL : BEASTS_LARGE, herd, skins, pause); Object.values(bodies).forEach((b) => maps.push(b.modes)); await pause();

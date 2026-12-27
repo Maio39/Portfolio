@@ -45,10 +45,10 @@ export function* upload(r, t) {
   r.state.unbindTexture(); yield;
   bind(); gl.generateMipmap(gl.TEXTURE_2D); r.state.unbindTexture();
 }
-// Carica senza fretta: due passi per fotogramma, uno solo per le foto pesanti, mai due foto insieme. calm: fino a che ora le foto pesanti possono aspettare che lo scorrimento si fermi.
-export async function send(r, t, calm = 0) {
-  await t.userData.here; const heavy = t.colorSpace === THREE.SRGBColorSpace; if (heavy) await rest(calm);
-  let n = 0; for (const it = upload(r, t); !it.next().done;) if (heavy || ++n % 2 === 0) await nextFrame();
+// Carica senza fretta: due passi per fotogramma, uno solo per le foto pesanti, mai due foto insieme.
+export async function send(r, t) {
+  await t.userData.here; const heavy = t.colorSpace === THREE.SRGBColorSpace; await rest();
+  let n = 0; for (const it = upload(r, t); !it.next().done;) if (heavy || ++n % 2 === 0) { await nextFrame(); await rest(); }
   await nextFrame();
   return t;
 }

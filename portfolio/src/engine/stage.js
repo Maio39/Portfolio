@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { dayAt } from '../look/day';
-import { setDrawing, stir } from '../look/pace';
+import { moving, setDrawing, stir } from '../look/pace';
 import { breath } from './breath';
 import { cairns } from './cairns';
 import { focus } from './focus';
@@ -57,10 +57,10 @@ export function createStage(root, { scenes, stages, onFail = () => {}, makeRende
     const y = scrollY(); if (y !== seen) { if (seen !== null) stir(); seen = y; }
     const at = locate(y, layout), day = dayAt(at.stage, at.local, stages), reduced = calm.matches;
     const near = nearScene(at), e0 = lost ? null : cast.get(at.scene), done = e0?.state === 'failed' || (e0?.state === 'ready' && (!e0.scene.warm || warm.has(e0.scene)));
-    if (!lost) cast.want(at.scene, done ? near : null, now);   // la prossima scena aspetta che questa sia finita
+    if (!lost) cast.want(at.scene, done && !moving() ? near : null, now);   // la prossima scena aspetta che questa sia finita e che non si stia scorrendo
     const e = lost ? null : cast.get(at.scene);
     // chi è pronto ma non ancora in vista si prepara un pezzo per volta; poi il disegno vero copre tutto
-    if (!lost) cast.each((s) => { if (s.warm && !warm.has(s) && (s !== e?.scene || cover === 1)) { if (s.warm(renderer)) warm.add(s); drawn = ''; } });
+    if (!lost && !moving()) cast.each((s) => { if (s.warm && !warm.has(s) && (s !== e?.scene || cover === 1)) { if (s.warm(renderer)) warm.add(s); drawn = ''; } });
     let ready = e?.state === 'ready' && (!e.scene.warm || warm.has(e.scene));
 
     setDrawing(ready);

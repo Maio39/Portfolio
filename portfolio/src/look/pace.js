@@ -1,17 +1,19 @@
 // Il ritmo con cui le scene si preparano senza fermare la pagina: una fetta di lavoro per fotogramma,
 // sottile mentre si scorre con una scena in vista, più ampia da fermi o davanti all'immagine ferma.
-let last = -1e9, drawing = false;
-export const stir = () => { last = performance.now(); };                       // chi legge sta scorrendo
+let last = -1e9, since = -1e9, drawing = false;
+export const stir = () => { const now = performance.now(); if (now - last > 400) since = now; last = now; };                       // chi legge sta scorrendo
 export const setDrawing = (on) => { drawing = on; };                            // c'è una scena 3D in vista, o solo l'immagine ferma
 export const slot = () => (performance.now() - last > 250 ? 12 : drawing ? 5 : 9);   // millisecondi per fotogramma
 // a scheda nascosta i fotogrammi si fermano, ma il lavoro va avanti
 export const nextFrame = () => new Promise((done) => { const t = setTimeout(done, 120); requestAnimationFrame(() => { clearTimeout(t); done(); }); });
-// Aspetta che chi legge smetta di scorrere, al massimo fino all'ora data.
-export async function rest(until) { while (performance.now() - last < 150 && performance.now() < until) await nextFrame(); }
+// Mentre si scorre c'è l'immagine ferma e non si prepara niente: ogni pezzo costerebbe uno scatto. Si riprende appena ci si ferma,
+// o dopo otto secondi di scorrimento senza una pausa.
+export const moving = () => { const now = performance.now(); return now - last < 150 && now - since < 8000; };
+export async function rest() { while (moving()) await nextFrame(); }
 // Da chiamare spesso mentre si costruisce: lascia passare un fotogramma quando la fetta è finita.
 export function createPause(check) {
   let start = -1e9;
-  return async () => { if (performance.now() - start > slot()) { await nextFrame(); start = performance.now(); } check?.(); };
+  return async () => { if (moving() || performance.now() - start > slot()) { await nextFrame(); await rest(); start = performance.now(); } check?.(); };
 }
 
 // Compila tutti i materiali di una scena, uno per volta. compileAsync di three li prepara tutti insieme e poi chiede
@@ -29,7 +31,7 @@ export async function settle(programs, pause) {
   await new Promise((done) => { setTimeout(done, Math.min(400, 60 + programs.size * 10)); });   // chiedere subito vorrebbe dire aspettare
   for (const p of programs) {
     if (!p) continue;
-    for (let i = 0; i < 200 && !p.isReady(); i++) await new Promise((done) => { setTimeout(done, 120); });
+    await rest(); for (let i = 0; i < 200 && !p.isReady(); i++) await new Promise((done) => { setTimeout(done, 120); });
     await pause(); p.getUniforms(); p.getAttributes();                          // altrimenti lo si paga al primo disegno, tutto insieme
   }
 }
